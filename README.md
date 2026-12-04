@@ -155,13 +155,11 @@
 
 ## التثبيت والتشغيل
 
-توجد ثلاث طرق، وكلها في مجلد `release/`:
+يمكنك تنزيل الملفات الجاهزة من صفحة **[الإصدارات](https://github.com/afayed-commits/Jadawel/releases/latest)**، أو بناء المشروع محلياً لتظهر الملفات في مجلد `release/` (انظر [التطوير والبناء](#التطوير-والبناء)).
 
 ### 1) المثبّت (موصى به)
 
-```
-release\Jadawel-Setup-1.2.1.exe
-```
+[تنزيل Jadawel-Setup-1.2.1.exe](https://github.com/afayed-commits/Jadawel/releases/download/v1.2.1/Jadawel-Setup-1.2.1.exe) · أو بعد البناء المحلي: `release\Jadawel-Setup-1.2.1.exe`
 
 - مثبّت رسومي **لكل المستخدمين**، مجلده الافتراضي `C:\Program Files\Jadawel`، مع إمكانية اختيار مجلد آخر أثناء التثبيت.
 - ينشئ اختصاراً على سطح المكتب وفي قائمة ابدأ باسم **جداول** لجميع المستخدمين.
@@ -169,9 +167,7 @@ release\Jadawel-Setup-1.2.1.exe
 
 ### 2) النسخة المحمولة
 
-```
-release\Jadawel-Portable-1.2.1.exe
-```
+[تنزيل Jadawel-Portable-1.2.1.exe](https://github.com/afayed-commits/Jadawel/releases/download/v1.2.1/Jadawel-Portable-1.2.1.exe) · أو بعد البناء المحلي: `release\Jadawel-Portable-1.2.1.exe`
 
 - تعمل مباشرة دون تثبيت.
 - تُنشئ بياناتها في مجلد **`Jadawel-Data`** بجوار ملف النسخة المحمولة، ما يجعل نقلها مع بياناتها ممكناً.
