@@ -236,7 +236,7 @@ if (!gotLock) {
   });
 
   app.whenReady().then(() => {
-    storage = new ProjectStorage(app.getPath('userData'), seedData);
+    storage = new ProjectStorage(app.getPath('userData'), seedData, app.getVersion());
     storage.ensure();
     registerIpc();
     createWindow();
