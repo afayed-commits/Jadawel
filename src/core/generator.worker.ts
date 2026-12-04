@@ -22,8 +22,10 @@ ctx.onmessage = (event: MessageEvent<WorkerRequest>) => {
       ctx.postMessage({ id, type: 'result', result });
     } else {
       const placements = optimizePlacements(project, project.placements, {
-        iterations: options?.iterations ?? 2600,
-        timeLimitMs: options?.timeLimitMs ?? 2200,
+        // P1-7 — standalone «تحسين التوزيع» budget: ~8000 iterations /
+        // 6000ms. It runs in the Web Worker, so the UI stays responsive.
+        iterations: options?.iterations ?? 8000,
+        timeLimitMs: options?.timeLimitMs ?? 6000,
         seed: options?.seed
       });
       ctx.postMessage({ id, type: 'result', result: { placements } });

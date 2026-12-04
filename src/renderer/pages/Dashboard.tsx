@@ -5,6 +5,7 @@ import { AnimatedNumber, Badge, Button, Card, SectionHead } from '../components/
 import { Icon, type IconName } from '../components/Icon';
 import { BarChart, DonutChart, Gauge, HBarList, Heatmap } from '../components/Charts';
 import { formatDate, formatHijri, greeting, latn, relativeTime } from '../lib/format';
+import { computeQuality } from '../lib/quality';
 
 function KpiCard({
   icon,
@@ -116,13 +117,9 @@ export function DashboardPage() {
     [analysis.roomLoads, project.classrooms]
   );
 
-  const quality = Math.max(
-    0,
-    Math.min(
-      100,
-      Math.round(100 - metrics.errors * 9 - Math.min(18, metrics.warnings * 0.6) - (metrics.pendingSessions > 0 ? 16 : 0))
-    )
-  );
+  // P2-11 — normalized, size-aware quality, shared with the analysis page
+  // so both pages always agree. See src/renderer/lib/quality.ts.
+  const { quality } = computeQuality(metrics, analysis.teacherLoads);
 
   const heatValues: Record<string, number> = {};
   for (const load of analysis.classDayLoads) {
