@@ -10,13 +10,15 @@ export class ProjectStorage {
   readonly root: string;
   readonly projectPath: string;
   readonly backupsDir: string;
+  readonly appVersion: string;
   private seed: unknown;
 
-  constructor(root: string, seed: unknown) {
+  constructor(root: string, seed: unknown, appVersion = 'dev') {
     this.root = root;
     this.projectPath = path.join(root, 'project.json');
     this.backupsDir = path.join(root, 'backups');
     this.seed = seed;
+    this.appVersion = appVersion;
   }
 
   ensure(): void {
@@ -99,7 +101,7 @@ export class ProjectStorage {
     const payload = {
       kind: 'jadawel-backup',
       schemaVersion: 1,
-      appVersion: '1.2.1',
+      appVersion: this.appVersion,
       createdAt,
       label,
       project
