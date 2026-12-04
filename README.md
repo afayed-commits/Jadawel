@@ -362,7 +362,6 @@ Jadawel/
 │   │   ├── types.ts          نموذج البيانات والأنواع
 │   │   ├── defaults.ts       الإعدادات والبيانات التجريبية
 │   │   ├── project.ts        التطبيع والتحقق وأسماء الملفات
-│   │   ├── ascXml.ts        استيراد مشروع من XML
 │   │   ├── solver.ts         التوسيع والتوليد والتحسين والتحليل
 │   │   └── generator.worker.ts  تشغيل المحرك في Web Worker
 │   ├── main/                 عملية Electron الرئيسية
