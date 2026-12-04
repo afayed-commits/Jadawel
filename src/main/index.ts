@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { ProjectStorage } from './storage';
+import { setupAutoUpdater } from './updater';
 import { parseAscXml } from '../core/ascXml';
 import seedData from './seed.json';
 
@@ -76,6 +77,8 @@ function createWindow(): void {
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
+
+  setupAutoUpdater(mainWindow);
 }
 
 function registerIpc(): void {
