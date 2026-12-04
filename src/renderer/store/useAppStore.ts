@@ -1,0 +1,575 @@
+import { create } from 'zustand';
+import type {
+  Analysis,
+  AppInfo,
+  BackupEntry,
+  GenerationOptions,
+  GenerationResult,
+  Project
+} from '@core/types';
+import { analyzeProject, computeSoftScore, generateTimetable, optimizePlacements } from '@core/solver';
+import { cloneProject, normalizeProject } from '@core/project';
+import { nowISO } from '@core/defaults';
+import type { AscXmlImportReport } from '@core/ascXml';
+
+export type PageKey =
+  | 'dashboard'
+  | 'timetable'
+  | 'data'
+  | 'lessons'
+  | 'constraints'
+  | 'analysis'
+  | 'backups'
+  | 'settings';
+
+export type TimetableView = 'class' | 'teacher' | 'room';
+export type Theme = 'light' | 'dark';
+
+export interface Toast {
+  id: string;
+  message: string;
+  type: 'success' | 'error' | 'info' | 'warning';
+  detail?: string;
+}
+
+export interface GenerationState {
+  running: boolean;
+  kind: 'generate' | 'optimize' | null;
+  progress: number;
+  phase: string;
+}
+
+interface AppState {
+  project: Project | null;
+  initialized: boolean;
+  initError: string | null;
+  page: PageKey;
+  theme: Theme;
+  navCollapsed: boolean;
+  backups: BackupEntry[];
+  appInfo: AppInfo | null;
+  saving: boolean;
+  lastSavedAt: string | null;
+  generation: GenerationState;
+  timetable: { view: TimetableView; id: string | null };
+  toasts: Toast[];
+  firstRun: boolean;
+  lastAscImportReport: AscXmlImportReport | null;
+
+  init: () => Promise<void>;
+  setPage: (page: PageKey) => void;
+  setTheme: (theme: Theme) => void;
+  toggleNav: () => void;
+  setTimetable: (view: TimetableView, id: string | null) => void;
+  openTimetable: (view: TimetableView, id: string) => void;
+  mutate: (recipe: (project: Project) => void, options?: { immediate?: boolean }) => void;
+  saveNow: () => Promise<void>;
+  generate: (options?: GenerationOptions & { quality?: 'fast' | 'balanced' | 'thorough' }) => Promise<void>;
+  optimize: () => Promise<void>;
+  createBackup: (label?: string) => Promise<void>;
+  refreshBackups: () => Promise<void>;
+  restoreBackup: (fileName: string) => Promise<void>;
+  deleteBackup: (fileName: string) => Promise<void>;
+  exportProject: () => Promise<void>;
+  importProject: () => Promise<void>;
+  importAscXml: () => Promise<void>;
+  toast: (message: string, type?: Toast['type'], detail?: string) => void;
+  dismissToast: (id: string) => void;
+}
+
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let progressTimer: ReturnType<typeof setInterval> | null = null;
+let worker: Worker | null = null;
+let requestId = 0;
+const pending = new Map<
+  number,
+  {
+    resolve: (value: unknown) => void;
+    reject: (reason: Error) => void;
+    onProgress?: (progress: number, phase: string) => void;
+  }
+>();
+
+function getWorker(): Worker {
+  if (!worker) {
+    worker = new Worker(new URL('../../core/generator.worker.ts', import.meta.url), {
+      type: 'module'
+    });
+    worker.onmessage = (event: MessageEvent) => {
+      const data = event.data as {
+        id: number;
+        type: 'progress' | 'result' | 'error';
+        progress?: number;
+        phase?: string;
+        result?: unknown;
+        message?: string;
+      };
+      const entry = pending.get(data.id);
+      if (!entry) return;
+      if (data.type === 'progress') {
+        entry.onProgress?.(data.progress ?? 0, data.phase ?? '');
+      } else if (data.type === 'result') {
+        pending.delete(data.id);
+        entry.resolve(data.result);
+      } else {
+        pending.delete(data.id);
+        entry.reject(new Error(data.message ?? 'فشل عامل الحساب'));
+      }
+    };
+    worker.onerror = () => {
+      for (const [, entry] of pending) entry.reject(new Error('تعذر تشغيل محرك التوليد'));
+      pending.clear();
+      worker = null;
+    };
+  }
+  return worker;
+}
+
+function runWorker<T>(
+  kind: 'generate' | 'optimize',
+  project: Project,
+  options: object,
+  onProgress?: (progress: number, phase: string) => void
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    requestId += 1;
+    const id = requestId;
+    pending.set(id, {
+      resolve: resolve as (value: unknown) => void,
+      reject,
+      onProgress
+    });
+    try {
+      getWorker().postMessage({ id, kind, project, options });
+    } catch (error) {
+      pending.delete(id);
+      reject(error instanceof Error ? error : new Error(String(error)));
+    }
+  });
+}
+
+function startProgress(get: () => AppState, set: (partial: Partial<AppState>) => void, kind: 'generate' | 'optimize') {
+  if (progressTimer) clearInterval(progressTimer);
+  set({
+    generation: {
+      running: true,
+      kind,
+      progress: 5,
+      phase: kind === 'generate' ? 'تجهيز بيانات المدرسة' : 'قراءة الجدول الحالي'
+    }
+  });
+  progressTimer = setInterval(() => {
+    const current = get().generation;
+    if (!current.running) return;
+    const next = Math.min(89, current.progress + Math.max(0.4, (90 - current.progress) * 0.06));
+    set({ generation: { ...current, progress: next } });
+  }, 220);
+}
+
+function stopProgress(set: (partial: Partial<AppState>) => void) {
+  if (progressTimer) clearInterval(progressTimer);
+  progressTimer = null;
+  set({
+    generation: { running: false, kind: null, progress: 100, phase: 'اكتمل' }
+  });
+}
+
+const DEFAULT_OPTIONS: Record<'fast' | 'balanced' | 'thorough', GenerationOptions> = {
+  fast: { maxAttempts: 12, optimizeIterations: 600 },
+  balanced: { maxAttempts: 35, optimizeIterations: 1600 },
+  thorough: { maxAttempts: 70, optimizeIterations: 3200 }
+};
+
+export const useAppStore = create<AppState>((set, get) => {
+  const scheduleSave = () => {
+    if (saveTimer) clearTimeout(saveTimer);
+    set({ saving: true });
+    saveTimer = setTimeout(() => {
+      void get().saveNow();
+    }, 550);
+  };
+
+  return {
+    project: null,
+    initialized: false,
+    initError: null,
+    page: 'dashboard',
+    theme: (() => {
+      const stored = typeof localStorage !== 'undefined' ? localStorage.getItem('jadawel-theme') : null;
+      return stored === 'dark' ? 'dark' : 'light';
+    })(),
+    navCollapsed: false,
+    backups: [],
+    appInfo: null,
+    saving: false,
+    lastSavedAt: null,
+    generation: { running: false, kind: null, progress: 0, phase: '' },
+    timetable: { view: 'class', id: null },
+    toasts: [],
+    firstRun: false,
+    lastAscImportReport: null,
+
+    init: async () => {
+      try {
+        document.documentElement.dataset.theme = get().theme;
+        const result = await window.jadawel.loadProject();
+        const project = normalizeProject(result.project);
+        const backups = await window.jadawel.listBackups();
+        const appInfo = await window.jadawel.appInfo();
+        const firstClass = project.classes[0]?.id ?? null;
+        set({
+          project,
+          backups,
+          appInfo,
+          initialized: true,
+          firstRun: result.firstRun,
+          lastSavedAt: result.project.meta.updatedAt,
+          timetable: { view: 'class', id: firstClass },
+          initError: null
+        });
+        if (result.recovered) {
+          get().toast(
+            'تم استعادة البيانات',
+            'warning',
+            'تعذرت قراءة الملف الأساسي، فاستعاد التطبيق أحدث نسخة احتياطية سليمة.'
+          );
+        } else if (result.firstRun) {
+          get().toast(
+            'مرحباً بك في جداول',
+            'success',
+            'جهّزنا لك مشروعاً تجريبياً كاملاً. يمكنك استبداله ببيانات مدرستك في أي وقت.'
+          );
+        }
+      } catch (error) {
+        set({
+          initError: error instanceof Error ? error.message : String(error),
+          initialized: true
+        });
+      }
+    },
+
+    setPage: (page) => set({ page }),
+    setTheme: (theme) => {
+      set({ theme });
+      document.documentElement.dataset.theme = theme;
+      try {
+        localStorage.setItem('jadawel-theme', theme);
+      } catch {
+        /* ignore */
+      }
+    },
+    toggleNav: () => set({ navCollapsed: !get().navCollapsed }),
+    setTimetable: (view, id) => set({ timetable: { view, id } }),
+    openTimetable: (view, id) => set({ page: 'timetable', timetable: { view, id } }),
+
+    mutate: (recipe, options) => {
+      const project = get().project;
+      if (!project) return;
+      const next = cloneProject(project);
+      recipe(next);
+      next.meta.updatedAt = nowISO();
+      set({ project: next });
+      if (options?.immediate) void get().saveNow();
+      else scheduleSave();
+    },
+
+    saveNow: async () => {
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
+      const project = get().project;
+      if (!project) return;
+      set({ saving: true });
+      try {
+        const result = await window.jadawel.saveProject(project);
+        set({ saving: false, lastSavedAt: result.savedAt });
+      } catch (error) {
+        set({ saving: false });
+        get().toast('تعذر الحفظ', 'error', error instanceof Error ? error.message : String(error));
+      }
+    },
+
+    generate: async (options = {}) => {
+      const project = get().project;
+      if (!project || get().generation.running) return;
+      startProgress(get, set, 'generate');
+      const quality = options.quality ?? 'balanced';
+      const { quality: _quality, ...rest } = options;
+      const base: GenerationOptions = { ...DEFAULT_OPTIONS[quality], ...rest };
+      try {
+        if (project.settings.autoBackup) {
+          try {
+            await window.jadawel.createBackup(project, 'نسخة قبل توليد الجدول');
+            await get().refreshBackups();
+          } catch {
+            /* backup is best-effort */
+          }
+        }
+        let result: GenerationResult;
+        try {
+          result = await runWorker<GenerationResult>('generate', project, base, (progress, phase) => {
+            const state = get().generation;
+            set({
+              generation: {
+                ...state,
+                progress: Math.max(state.progress, Math.min(90, progress)),
+                phase: phase || state.phase
+              }
+            });
+          });
+        } catch {
+          result = generateTimetable(project, base);
+        }
+        const next = cloneProject(project);
+        next.placements = result.placements;
+        next.meta.generatedAt = nowISO();
+        next.meta.updatedAt = nowISO();
+        set({ project: next });
+        await window.jadawel.saveProject(next);
+        set({ lastSavedAt: next.meta.updatedAt });
+        set({
+          generation: {
+            running: false,
+            kind: null,
+            progress: 100,
+            phase: 'تم التوليد'
+          }
+        });
+        const placed = result.placements.length;
+        const pendingCount = result.unplaced.length;
+        if (pendingCount > 0) {
+          get().toast(
+            'اكتمل التوليد جزئياً',
+            'warning',
+            `تم توزيع ${placed} حصة، وبقيت ${pendingCount} حصة تحتاج مراجعة القيود.`
+          );
+        } else {
+          get().toast(
+            'تم توليد الجدول بنجاح',
+            'success',
+            `تم توزيع ${placed} حصة دون تعارضات في ${(result.milliseconds / 1000).toFixed(1)} ثانية.`
+          );
+        }
+      } catch (error) {
+        stopProgress(set);
+        get().toast('تعذر توليد الجدول', 'error', error instanceof Error ? error.message : String(error));
+      } finally {
+        if (progressTimer) {
+          clearInterval(progressTimer);
+          progressTimer = null;
+        }
+        const state = get().generation;
+        if (state.running) {
+          set({ generation: { ...state, running: false } });
+        }
+      }
+    },
+
+    optimize: async () => {
+      const project = get().project;
+      if (!project || get().generation.running) return;
+      if (!project.placements.length) {
+        get().toast('لا يوجد جدول لتحسينه', 'info', 'ولّد الجدول أولاً ثم اطلب تحسين التوزيع.');
+        return;
+      }
+      startProgress(get, set, 'optimize');
+      try {
+        const before = computeSoftScore(project, project.placements);
+        let placements;
+        try {
+          const result = await runWorker<{ placements: typeof project.placements }>(
+            'optimize',
+            project,
+            { iterations: 2600, timeLimitMs: 2200 },
+            (progress, phase) => {
+              const state = get().generation;
+              set({
+                generation: {
+                  ...state,
+                  progress: Math.max(state.progress, Math.min(90, progress)),
+                  phase: phase || state.phase
+                }
+              });
+            }
+          );
+          placements = result.placements;
+        } catch {
+          placements = optimizePlacements(project, project.placements, {
+            iterations: 2600,
+            timeLimitMs: 2200
+          });
+        }
+        const next = cloneProject(project);
+        next.placements = placements;
+        next.meta.updatedAt = nowISO();
+        const after = computeSoftScore(next, next.placements);
+        set({ project: next });
+        await window.jadawel.saveProject(next);
+        set({ lastSavedAt: next.meta.updatedAt });
+        stopProgress(set);
+        const improvement = before > 0 ? Math.max(0, Math.round(((before - after) / before) * 100)) : 0;
+        get().toast(
+          'اكتمل تحسين الجدول',
+          'success',
+          improvement > 0
+            ? `انخفضت مؤشرات الازدحام بنسبة ${improvement}% مع الحفاظ على الحصص المقفلة.`
+            : 'الجدول في أفضل حالاته ضمن هذه القيود.'
+        );
+      } catch (error) {
+        stopProgress(set);
+        get().toast('تعذر تحسين الجدول', 'error', error instanceof Error ? error.message : String(error));
+      }
+    },
+
+    createBackup: async (label) => {
+      const project = get().project;
+      if (!project) return;
+      try {
+        const backup = await window.jadawel.createBackup(project, label || 'نسخة يدوية');
+        await get().refreshBackups();
+        get().toast('تم إنشاء نسخة احتياطية', 'success', `${backup.label} • ${backup.sessions} حصة`);
+      } catch (error) {
+        get().toast('تعذر إنشاء النسخة', 'error', error instanceof Error ? error.message : String(error));
+      }
+    },
+
+    refreshBackups: async () => {
+      try {
+        const backups = await window.jadawel.listBackups();
+        set({ backups });
+      } catch {
+        /* ignore */
+      }
+    },
+
+    restoreBackup: async (fileName) => {
+      try {
+        const result = await window.jadawel.restoreBackup(fileName);
+        set({ project: normalizeProject(result.project), lastSavedAt: result.savedAt });
+        await get().refreshBackups();
+        get().toast('تم استعادة النسخة', 'success', 'أُنشئت نسخة تلقائية من الحالة السابقة قبل الاستعادة.');
+      } catch (error) {
+        get().toast('تعذر الاستعادة', 'error', error instanceof Error ? error.message : String(error));
+      }
+    },
+
+    deleteBackup: async (fileName) => {
+      try {
+        await window.jadawel.deleteBackup(fileName);
+        await get().refreshBackups();
+        get().toast('تم حذف النسخة', 'info');
+      } catch (error) {
+        get().toast('تعذر الحذف', 'error', error instanceof Error ? error.message : String(error));
+      }
+    },
+
+    exportProject: async () => {
+      const project = get().project;
+      if (!project) return;
+      try {
+        const content = JSON.stringify(
+          {
+            kind: 'jadawel-project',
+            schemaVersion: project.schemaVersion,
+            exportedAt: nowISO(),
+            project
+          },
+          null,
+          2
+        );
+        const result = await window.jadawel.exportFile({
+          content,
+          defaultName: `جداول-${project.settings.schoolName}-${new Date().toISOString().slice(0, 10)}.json`,
+          filters: [{ name: 'مشروع جداول', extensions: ['json'] }]
+        });
+        if (!result.canceled) get().toast('تم تصدير المشروع', 'success', result.filePath);
+      } catch (error) {
+        get().toast('تعذر التصدير', 'error', error instanceof Error ? error.message : String(error));
+      }
+    },
+
+    importProject: async () => {
+      try {
+        const result = await window.jadawel.importProject();
+        if (result.canceled || !result.project) return;
+        const project = normalizeProject(result.project);
+        const current = get().project;
+        if (current) await window.jadawel.createBackup(current, 'نسخة قبل استيراد مشروع');
+        set({ project });
+        await window.jadawel.saveProject(project);
+        set({ lastSavedAt: nowISO() });
+        await get().refreshBackups();
+        get().toast('تم استيراد المشروع', 'success', result.filePath);
+      } catch (error) {
+        get().toast('تعذر الاستيراد', 'error', error instanceof Error ? error.message : String(error));
+      }
+    },
+
+    importAscXml: async () => {
+      try {
+        const result = await window.jadawel.importAscXml();
+        if (result.canceled) return;
+        if (result.error || !result.project) {
+          get().toast(
+            'تعذر استيراد ملف aSc',
+            'error',
+            result.error ?? 'الملف لا يحتوي بيانات aSc Timetables XML قابلة للقراءة.'
+          );
+          return;
+        }
+        const project = normalizeProject(result.project);
+        const current = get().project;
+        if (current) {
+          await window.jadawel.createBackup(current, 'نسخة قبل استيراد بيانات aSc');
+        }
+        set({
+          project,
+          lastAscImportReport: result.report ?? null,
+          lastSavedAt: nowISO(),
+          page: 'data',
+          timetable: { view: 'class', id: project.classes[0]?.id ?? null }
+        });
+        await window.jadawel.saveProject(project);
+        await get().refreshBackups();
+        const counts = result.report?.counts;
+        const summary = counts
+          ? `${counts.subjects} مادة، ${counts.teachers} معلماً، ${counts.classes} شعبة، ${counts.classrooms} قاعة، ${counts.lessons} حصة أسبوعية، ${counts.placements} توزيعاً.`
+          : 'تم استيراد بيانات aSc كاملة.';
+        get().toast(
+          'تم استيراد بيانات aSc',
+          'success',
+          `${summary} راجع تفاصيل الاستيراد في صفحة النسخ الاحتياطي.`
+        );
+        if (result.report?.warnings.length) {
+          get().toast(
+            'ملاحظات الاستيراد',
+            'warning',
+            'راجع تفاصيل الاستيراد في صفحة النسخ الاحتياطي.'
+          );
+        }
+      } catch (error) {
+        get().toast('تعذر استيراد ملف aSc', 'error', error instanceof Error ? error.message : String(error));
+      }
+    },
+
+    toast: (message, type = 'info', detail) => {
+      const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      set({ toasts: [...get().toasts, { id, message, type, detail }] });
+      setTimeout(() => get().dismissToast(id), 5200);
+    },
+
+    dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) })
+  };
+});
+
+export function useProject(): Project {
+  const project = useAppStore((state) => state.project);
+  if (!project) throw new Error('Project not loaded');
+  return project;
+}
+
+export function useAnalysis(): Analysis | null {
+  const project = useAppStore((state) => state.project);
+  return project ? analyzeProject(project) : null;
+}

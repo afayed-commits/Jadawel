@@ -1,0 +1,30 @@
+appId: com.jadawel.app
+productName: Jadawel
+copyright: Copyright © 2026 Jadawel
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+asar: true
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  icon: build/icon.ico
+  artifactName: Jadawel-${version}-${arch}.${ext}
+nsis:
+  oneClick: false
+  perMachine: true
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: جداول
+  artifactName: Jadawel-Setup-${version}.${ext}
+  uninstallDisplayName: جداول — منصة الجدول المدرسي
+portable:
+  artifactName: Jadawel-Portable-${version}.${ext}

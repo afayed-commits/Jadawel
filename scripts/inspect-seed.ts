@@ -1,0 +1,10 @@
+﻿import fs from 'node:fs';
+import { analyzeProject } from '../src/core/solver';
+import { normalizeProject } from '../src/core/project';
+const p = normalizeProject(JSON.parse(fs.readFileSync('src/main/seed.json','utf8')));
+const a = analyzeProject(p);
+console.log(a.metrics);
+const counts:any = {};
+for(const i of a.issues) counts[i.code]=(counts[i.code]||0)+1;
+console.log(counts);
+console.log(a.issues.slice(0,20).map(i=>i.code+': '+i.message).join('\n'));

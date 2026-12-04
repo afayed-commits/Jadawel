@@ -1,0 +1,3545 @@
+{
+  "schemaVersion": 1,
+  "settings": {
+    "schoolName": "مدرسة الأفق الأهلية",
+    "academicYear": "1448هـ / 2026–2027م",
+    "principal": "أ. عبد الرحمن الحارثي",
+    "activeDays": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "periods": [
+      {
+        "start": "07:30",
+        "end": "08:15"
+      },
+      {
+        "start": "08:20",
+        "end": "09:05"
+      },
+      {
+        "start": "09:10",
+        "end": "09:55"
+      },
+      {
+        "start": "10:15",
+        "end": "11:00"
+      },
+      {
+        "start": "11:05",
+        "end": "11:50"
+      },
+      {
+        "start": "12:05",
+        "end": "12:50"
+      },
+      {
+        "start": "12:55",
+        "end": "13:40"
+      }
+    ],
+    "breaksAfter": [
+      1,
+      3
+    ],
+    "defaultMaxConsecutive": 4,
+    "defaultMaxLessonsPerDay": 7,
+    "autoBackup": true,
+    "weights": {
+      "teacherGap": 6,
+      "classGap": 9,
+      "spread": 5,
+      "consecutive": 3,
+      "roomPreference": 2,
+      "dailyBalance": 3
+    }
+  },
+  "subjects": [
+    {
+      "id": "sub_1",
+      "name": "القرآن الكريم",
+      "short": "قرآن",
+      "color": "#0f766e",
+      "difficulty": 1,
+      "maxPerDay": 2,
+      "roomType": null,
+      "preferredRoomIds": [],
+      "notes": ""
+    },
+    {
+      "id": "sub_2",
+      "name": "اللغة العربية",
+      "short": "عربي",
+      "color": "#0e7490",
+      "difficulty": 2,
+      "maxPerDay": 1,
+      "roomType": null,
+      "preferredRoomIds": [],
+      "notes": ""
+    },
+    {
+      "id": "sub_3",
+      "name": "الرياضيات",
+      "short": "رياضيات",
+      "color": "#2563eb",
+      "difficulty": 3,
+      "maxPerDay": 1,
+      "roomType": null,
+      "preferredRoomIds": [],
+      "notes": ""
+    },
+    {
+      "id": "sub_4",
+      "name": "العلوم",
+      "short": "علوم",
+      "color": "#7c3aed",
+      "difficulty": 2,
+      "maxPerDay": 2,
+      "roomType": "مختبر علوم",
+      "preferredRoomIds": [],
+      "notes": ""
+    },
+    {
+      "id": "sub_5",
+      "name": "اللغة الإنجليزية",
+      "short": "إنجليزي",
+      "color": "#c026d3",
+      "difficulty": 2,
+      "maxPerDay": 2,
+      "roomType": null,
+      "preferredRoomIds": [],
+      "notes": ""
+    },
+    {
+      "id": "sub_6",
+      "name": "الدراسات الاجتماعية",
+      "short": "اجتماعيات",
+      "color": "#db2777",
+      "difficulty": 1,
+      "maxPerDay": 2,
+      "roomType": null,
+      "preferredRoomIds": [],
+      "notes": ""
+    },
+    {
+      "id": "sub_7",
+      "name": "التربية الإسلامية",
+      "short": "إسلامية",
+      "color": "#dc2626",
+      "difficulty": 1,
+      "maxPerDay": 2,
+      "roomType": null,
+      "preferredRoomIds": [],
+      "notes": ""
+    },
+    {
+      "id": "sub_8",
+      "name": "الحاسوب",
+      "short": "حاسوب",
+      "color": "#ea580c",
+      "difficulty": 1,
+      "maxPerDay": 2,
+      "roomType": "مختبر حاسوب",
+      "preferredRoomIds": [],
+      "notes": ""
+    },
+    {
+      "id": "sub_9",
+      "name": "التربية الفنية",
+      "short": "فنية",
+      "color": "#ca8a04",
+      "difficulty": 1,
+      "maxPerDay": 2,
+      "roomType": "مرسم",
+      "preferredRoomIds": [],
+      "notes": ""
+    },
+    {
+      "id": "sub_10",
+      "name": "التربية البدنية",
+      "short": "بدنية",
+      "color": "#65a30d",
+      "difficulty": 1,
+      "maxPerDay": 2,
+      "roomType": "ملعب",
+      "preferredRoomIds": [],
+      "notes": ""
+    },
+    {
+      "id": "sub_11",
+      "name": "المهارات الحياتية",
+      "short": "مهارات",
+      "color": "#16a34a",
+      "difficulty": 1,
+      "maxPerDay": 2,
+      "roomType": null,
+      "preferredRoomIds": [],
+      "notes": ""
+    },
+    {
+      "id": "sub_12",
+      "name": "اللغة الفرنسية",
+      "short": "فرنسي",
+      "color": "#475569",
+      "difficulty": 2,
+      "maxPerDay": 2,
+      "roomType": null,
+      "preferredRoomIds": [],
+      "notes": ""
+    }
+  ],
+  "classrooms": [
+    {
+      "id": "room_1",
+      "name": "فصل 101",
+      "short": "101",
+      "capacity": 30,
+      "type": "عادي",
+      "building": "المبنى الرئيسي",
+      "blockedSlots": []
+    },
+    {
+      "id": "room_2",
+      "name": "فصل 102",
+      "short": "102",
+      "capacity": 30,
+      "type": "عادي",
+      "building": "المبنى الرئيسي",
+      "blockedSlots": []
+    },
+    {
+      "id": "room_3",
+      "name": "فصل 103",
+      "short": "103",
+      "capacity": 30,
+      "type": "عادي",
+      "building": "المبنى الرئيسي",
+      "blockedSlots": []
+    },
+    {
+      "id": "room_4",
+      "name": "فصل 104",
+      "short": "104",
+      "capacity": 30,
+      "type": "عادي",
+      "building": "المبنى الرئيسي",
+      "blockedSlots": []
+    },
+    {
+      "id": "room_5",
+      "name": "فصل 105",
+      "short": "105",
+      "capacity": 30,
+      "type": "عادي",
+      "building": "المبنى الرئيسي",
+      "blockedSlots": []
+    },
+    {
+      "id": "room_6",
+      "name": "فصل 106",
+      "short": "106",
+      "capacity": 30,
+      "type": "عادي",
+      "building": "المبنى الرئيسي",
+      "blockedSlots": []
+    },
+    {
+      "id": "room_7",
+      "name": "مختبر العلوم",
+      "short": "مختبر",
+      "capacity": 30,
+      "type": "مختبر علوم",
+      "building": "المبنى الرئيسي",
+      "blockedSlots": []
+    },
+    {
+      "id": "room_8",
+      "name": "مختبر الحاسوب",
+      "short": "حاسوب",
+      "capacity": 32,
+      "type": "مختبر حاسوب",
+      "building": "المبنى الرئيسي",
+      "blockedSlots": []
+    },
+    {
+      "id": "room_9",
+      "name": "الملعب الداخلي",
+      "short": "ملعب",
+      "capacity": 60,
+      "type": "ملعب",
+      "building": "المبنى الرياضي",
+      "blockedSlots": []
+    },
+    {
+      "id": "room_10",
+      "name": "مرسم الفنون",
+      "short": "مرسم",
+      "capacity": 30,
+      "type": "مرسم",
+      "building": "المبنى الرئيسي",
+      "blockedSlots": []
+    }
+  ],
+  "teachers": [
+    {
+      "id": "tea_1",
+      "name": "أ. سارة العتيبي",
+      "short": "سارة",
+      "color": "#0f766e",
+      "subjectIds": [
+        "sub_2"
+      ],
+      "constraints": {
+        "maxWindowsWeek": null,
+        "maxWindowsDay": null,
+        "maxDays": null,
+        "maxConsecutive": null,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": true,
+        "avoidLast": false
+      },
+      "blockedSlots": [],
+      "notes": ""
+    },
+    {
+      "id": "tea_2",
+      "name": "أ. منى الحربي",
+      "short": "منى",
+      "color": "#0e7490",
+      "subjectIds": [
+        "sub_2"
+      ],
+      "constraints": {
+        "maxWindowsWeek": null,
+        "maxWindowsDay": null,
+        "maxDays": null,
+        "maxConsecutive": null,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": false,
+        "avoidLast": false
+      },
+      "blockedSlots": [],
+      "notes": ""
+    },
+    {
+      "id": "tea_3",
+      "name": "أ. خالد الشمري",
+      "short": "خالد",
+      "color": "#2563eb",
+      "subjectIds": [
+        "sub_3"
+      ],
+      "constraints": {
+        "maxWindowsWeek": null,
+        "maxWindowsDay": null,
+        "maxDays": null,
+        "maxConsecutive": null,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": false,
+        "avoidLast": false
+      },
+      "blockedSlots": [],
+      "notes": ""
+    },
+    {
+      "id": "tea_4",
+      "name": "أ. عبدالله القحطاني",
+      "short": "عبدالله",
+      "color": "#7c3aed",
+      "subjectIds": [
+        "sub_3"
+      ],
+      "constraints": {
+        "maxWindowsWeek": null,
+        "maxWindowsDay": null,
+        "maxDays": null,
+        "maxConsecutive": null,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": false,
+        "avoidLast": false
+      },
+      "blockedSlots": [],
+      "notes": ""
+    },
+    {
+      "id": "tea_5",
+      "name": "أ. نورة السالم",
+      "short": "نورة",
+      "color": "#c026d3",
+      "subjectIds": [
+        "sub_4"
+      ],
+      "constraints": {
+        "maxWindowsWeek": null,
+        "maxWindowsDay": null,
+        "maxDays": null,
+        "maxConsecutive": 4,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": false,
+        "avoidLast": false
+      },
+      "blockedSlots": [],
+      "notes": ""
+    },
+    {
+      "id": "tea_6",
+      "name": "أ. فاطمة الزهراني",
+      "short": "فاطمة",
+      "color": "#db2777",
+      "subjectIds": [
+        "sub_4"
+      ],
+      "constraints": {
+        "maxWindowsWeek": null,
+        "maxWindowsDay": null,
+        "maxDays": null,
+        "maxConsecutive": null,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": false,
+        "avoidLast": false
+      },
+      "blockedSlots": [],
+      "notes": ""
+    },
+    {
+      "id": "tea_7",
+      "name": "أ. يوسف الدوسري",
+      "short": "يوسف",
+      "color": "#dc2626",
+      "subjectIds": [
+        "sub_5"
+      ],
+      "constraints": {
+        "maxWindowsWeek": null,
+        "maxWindowsDay": null,
+        "maxDays": null,
+        "maxConsecutive": null,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": false,
+        "avoidLast": false
+      },
+      "blockedSlots": [],
+      "notes": ""
+    },
+    {
+      "id": "tea_8",
+      "name": "أ. ريم الغامدي",
+      "short": "ريم",
+      "color": "#ea580c",
+      "subjectIds": [
+        "sub_5"
+      ],
+      "constraints": {
+        "maxWindowsWeek": null,
+        "maxWindowsDay": null,
+        "maxDays": 4,
+        "maxConsecutive": null,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": false,
+        "avoidLast": false
+      },
+      "blockedSlots": [],
+      "notes": ""
+    },
+    {
+      "id": "tea_9",
+      "name": "أ. أحمد المالكي",
+      "short": "أحمد",
+      "color": "#ca8a04",
+      "subjectIds": [
+        "sub_1",
+        "sub_7",
+        "sub_11"
+      ],
+      "constraints": {
+        "maxWindowsWeek": null,
+        "maxWindowsDay": null,
+        "maxDays": null,
+        "maxConsecutive": null,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": false,
+        "avoidLast": false
+      },
+      "blockedSlots": [],
+      "notes": ""
+    },
+    {
+      "id": "tea_10",
+      "name": "أ. سلمان العمري",
+      "short": "سلمان",
+      "color": "#65a30d",
+      "subjectIds": [
+        "sub_12"
+      ],
+      "constraints": {
+        "maxWindowsWeek": null,
+        "maxWindowsDay": null,
+        "maxDays": null,
+        "maxConsecutive": null,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": false,
+        "avoidLast": false
+      },
+      "blockedSlots": [
+        "4-0",
+        "4-1",
+        "4-2",
+        "4-3",
+        "4-4",
+        "4-5",
+        "4-6"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "tea_11",
+      "name": "أ. هدى الشهري",
+      "short": "هدى",
+      "color": "#16a34a",
+      "subjectIds": [
+        "sub_6"
+      ],
+      "constraints": {
+        "maxWindowsWeek": 2,
+        "maxWindowsDay": null,
+        "maxDays": null,
+        "maxConsecutive": null,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": false,
+        "avoidLast": false
+      },
+      "blockedSlots": [],
+      "notes": ""
+    },
+    {
+      "id": "tea_12",
+      "name": "أ. ماجد العنزي",
+      "short": "ماجد",
+      "color": "#0891b2",
+      "subjectIds": [
+        "sub_8"
+      ],
+      "constraints": {
+        "maxWindowsWeek": null,
+        "maxWindowsDay": null,
+        "maxDays": null,
+        "maxConsecutive": null,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": false,
+        "avoidLast": false
+      },
+      "blockedSlots": [],
+      "notes": ""
+    },
+    {
+      "id": "tea_13",
+      "name": "أ. لينا الصاعدي",
+      "short": "لينا",
+      "color": "#0f766e",
+      "subjectIds": [
+        "sub_12"
+      ],
+      "constraints": {
+        "maxWindowsWeek": null,
+        "maxWindowsDay": null,
+        "maxDays": null,
+        "maxConsecutive": null,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": false,
+        "avoidLast": false
+      },
+      "blockedSlots": [],
+      "notes": ""
+    },
+    {
+      "id": "tea_14",
+      "name": "أ. فهد المطيري",
+      "short": "فهد",
+      "color": "#0e7490",
+      "subjectIds": [
+        "sub_10"
+      ],
+      "constraints": {
+        "maxWindowsWeek": null,
+        "maxWindowsDay": null,
+        "maxDays": null,
+        "maxConsecutive": null,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": false,
+        "avoidLast": false
+      },
+      "blockedSlots": [],
+      "notes": ""
+    },
+    {
+      "id": "tea_15",
+      "name": "أ. جواهر السبيعي",
+      "short": "جواهر",
+      "color": "#2563eb",
+      "subjectIds": [
+        "sub_9"
+      ],
+      "constraints": {
+        "maxWindowsWeek": null,
+        "maxWindowsDay": null,
+        "maxDays": null,
+        "maxConsecutive": null,
+        "minLessonsDay": null,
+        "maxLessonsDay": null,
+        "avoidFirst": false,
+        "avoidLast": false
+      },
+      "blockedSlots": [],
+      "notes": ""
+    }
+  ],
+  "classes": [
+    {
+      "id": "cls_1",
+      "name": "سابع / أ",
+      "short": "سابع-أ",
+      "grade": "الصف السابع",
+      "students": 24,
+      "homeRoomId": "room_1",
+      "classTeacherId": "tea_1",
+      "groups": [
+        {
+          "id": "grp_1_a",
+          "name": "المجموعة أ"
+        },
+        {
+          "id": "grp_1_b",
+          "name": "المجموعة ب"
+        }
+      ],
+      "blockedSlots": [],
+      "maxLessonsDay": null
+    },
+    {
+      "id": "cls_2",
+      "name": "سابع / ب",
+      "short": "سابع-ب",
+      "grade": "الصف السابع",
+      "students": 25,
+      "homeRoomId": "room_2",
+      "classTeacherId": "tea_2",
+      "groups": [
+        {
+          "id": "grp_2_a",
+          "name": "المجموعة أ"
+        },
+        {
+          "id": "grp_2_b",
+          "name": "المجموعة ب"
+        }
+      ],
+      "blockedSlots": [],
+      "maxLessonsDay": null
+    },
+    {
+      "id": "cls_3",
+      "name": "ثامن / أ",
+      "short": "ثامن-أ",
+      "grade": "الصف الثامن",
+      "students": 26,
+      "homeRoomId": "room_3",
+      "classTeacherId": "tea_3",
+      "groups": [
+        {
+          "id": "grp_3_a",
+          "name": "المجموعة أ"
+        },
+        {
+          "id": "grp_3_b",
+          "name": "المجموعة ب"
+        }
+      ],
+      "blockedSlots": [],
+      "maxLessonsDay": null
+    },
+    {
+      "id": "cls_4",
+      "name": "ثامن / ب",
+      "short": "ثامن-ب",
+      "grade": "الصف الثامن",
+      "students": 27,
+      "homeRoomId": "room_4",
+      "classTeacherId": "tea_4",
+      "groups": [
+        {
+          "id": "grp_4_a",
+          "name": "المجموعة أ"
+        },
+        {
+          "id": "grp_4_b",
+          "name": "المجموعة ب"
+        }
+      ],
+      "blockedSlots": [],
+      "maxLessonsDay": null
+    },
+    {
+      "id": "cls_5",
+      "name": "تاسع / أ",
+      "short": "تاسع-أ",
+      "grade": "الصف التاسع",
+      "students": 28,
+      "homeRoomId": "room_5",
+      "classTeacherId": "tea_5",
+      "groups": [
+        {
+          "id": "grp_5_a",
+          "name": "المجموعة أ"
+        },
+        {
+          "id": "grp_5_b",
+          "name": "المجموعة ب"
+        }
+      ],
+      "blockedSlots": [],
+      "maxLessonsDay": null
+    },
+    {
+      "id": "cls_6",
+      "name": "تاسع / ب",
+      "short": "تاسع-ب",
+      "grade": "الصف التاسع",
+      "students": 29,
+      "homeRoomId": "room_6",
+      "classTeacherId": "tea_6",
+      "groups": [
+        {
+          "id": "grp_6_a",
+          "name": "المجموعة أ"
+        },
+        {
+          "id": "grp_6_b",
+          "name": "المجموعة ب"
+        }
+      ],
+      "blockedSlots": [],
+      "maxLessonsDay": null
+    }
+  ],
+  "lessons": [
+    {
+      "id": "les_1",
+      "classId": "cls_1",
+      "subjectId": "sub_1",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_2",
+      "classId": "cls_1",
+      "subjectId": "sub_2",
+      "teacherId": "tea_1",
+      "groupIds": [],
+      "periodsPerWeek": 5,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_3",
+      "classId": "cls_1",
+      "subjectId": "sub_3",
+      "teacherId": "tea_3",
+      "groupIds": [],
+      "periodsPerWeek": 5,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_4",
+      "classId": "cls_1",
+      "subjectId": "sub_4",
+      "teacherId": "tea_5",
+      "groupIds": [],
+      "periodsPerWeek": 4,
+      "pattern": "double",
+      "roomIds": [
+        "room_7"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_5",
+      "classId": "cls_1",
+      "subjectId": "sub_5",
+      "teacherId": "tea_7",
+      "groupIds": [],
+      "periodsPerWeek": 4,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_6",
+      "classId": "cls_1",
+      "subjectId": "sub_6",
+      "teacherId": "tea_11",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_7",
+      "classId": "cls_1",
+      "subjectId": "sub_7",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_8",
+      "classId": "cls_1",
+      "subjectId": "sub_8",
+      "teacherId": "tea_12",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "double",
+      "roomIds": [
+        "room_8"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_9",
+      "classId": "cls_1",
+      "subjectId": "sub_9",
+      "teacherId": "tea_15",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [
+        "room_10"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_10",
+      "classId": "cls_1",
+      "subjectId": "sub_10",
+      "teacherId": "tea_14",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "double",
+      "roomIds": [
+        "room_9"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_11",
+      "classId": "cls_1",
+      "subjectId": "sub_11",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_12",
+      "classId": "cls_1",
+      "subjectId": "sub_12",
+      "teacherId": "tea_10",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_13",
+      "classId": "cls_2",
+      "subjectId": "sub_1",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_14",
+      "classId": "cls_2",
+      "subjectId": "sub_2",
+      "teacherId": "tea_1",
+      "groupIds": [],
+      "periodsPerWeek": 5,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_15",
+      "classId": "cls_2",
+      "subjectId": "sub_3",
+      "teacherId": "tea_3",
+      "groupIds": [],
+      "periodsPerWeek": 5,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_16",
+      "classId": "cls_2",
+      "subjectId": "sub_4",
+      "teacherId": "tea_5",
+      "groupIds": [],
+      "periodsPerWeek": 4,
+      "pattern": "double",
+      "roomIds": [
+        "room_7"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_17",
+      "classId": "cls_2",
+      "subjectId": "sub_5",
+      "teacherId": "tea_7",
+      "groupIds": [],
+      "periodsPerWeek": 4,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_18",
+      "classId": "cls_2",
+      "subjectId": "sub_6",
+      "teacherId": "tea_11",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_19",
+      "classId": "cls_2",
+      "subjectId": "sub_7",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_20",
+      "classId": "cls_2",
+      "subjectId": "sub_8",
+      "teacherId": "tea_12",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "double",
+      "roomIds": [
+        "room_8"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_21",
+      "classId": "cls_2",
+      "subjectId": "sub_9",
+      "teacherId": "tea_15",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [
+        "room_10"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_22",
+      "classId": "cls_2",
+      "subjectId": "sub_10",
+      "teacherId": "tea_14",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "double",
+      "roomIds": [
+        "room_9"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_23",
+      "classId": "cls_2",
+      "subjectId": "sub_11",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_24",
+      "classId": "cls_2",
+      "subjectId": "sub_12",
+      "teacherId": "tea_10",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_25",
+      "classId": "cls_3",
+      "subjectId": "sub_1",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_26",
+      "classId": "cls_3",
+      "subjectId": "sub_2",
+      "teacherId": "tea_1",
+      "groupIds": [],
+      "periodsPerWeek": 5,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_27",
+      "classId": "cls_3",
+      "subjectId": "sub_3",
+      "teacherId": "tea_3",
+      "groupIds": [],
+      "periodsPerWeek": 5,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_28",
+      "classId": "cls_3",
+      "subjectId": "sub_4",
+      "teacherId": "tea_5",
+      "groupIds": [],
+      "periodsPerWeek": 4,
+      "pattern": "double",
+      "roomIds": [
+        "room_7"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_29",
+      "classId": "cls_3",
+      "subjectId": "sub_5",
+      "teacherId": "tea_7",
+      "groupIds": [],
+      "periodsPerWeek": 4,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_30",
+      "classId": "cls_3",
+      "subjectId": "sub_6",
+      "teacherId": "tea_11",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_31",
+      "classId": "cls_3",
+      "subjectId": "sub_7",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_32",
+      "classId": "cls_3",
+      "subjectId": "sub_8",
+      "teacherId": "tea_12",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "double",
+      "roomIds": [
+        "room_8"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_33",
+      "classId": "cls_3",
+      "subjectId": "sub_9",
+      "teacherId": "tea_15",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [
+        "room_10"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_34",
+      "classId": "cls_3",
+      "subjectId": "sub_10",
+      "teacherId": "tea_14",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "double",
+      "roomIds": [
+        "room_9"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_35",
+      "classId": "cls_3",
+      "subjectId": "sub_11",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_36",
+      "classId": "cls_3",
+      "subjectId": "sub_12",
+      "teacherId": "tea_10",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_37",
+      "classId": "cls_4",
+      "subjectId": "sub_1",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_38",
+      "classId": "cls_4",
+      "subjectId": "sub_2",
+      "teacherId": "tea_2",
+      "groupIds": [],
+      "periodsPerWeek": 5,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_39",
+      "classId": "cls_4",
+      "subjectId": "sub_3",
+      "teacherId": "tea_4",
+      "groupIds": [],
+      "periodsPerWeek": 5,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_40",
+      "classId": "cls_4",
+      "subjectId": "sub_4",
+      "teacherId": "tea_6",
+      "groupIds": [],
+      "periodsPerWeek": 4,
+      "pattern": "double",
+      "roomIds": [
+        "room_7"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_41",
+      "classId": "cls_4",
+      "subjectId": "sub_5",
+      "teacherId": "tea_8",
+      "groupIds": [],
+      "periodsPerWeek": 4,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_42",
+      "classId": "cls_4",
+      "subjectId": "sub_6",
+      "teacherId": "tea_11",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_43",
+      "classId": "cls_4",
+      "subjectId": "sub_7",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_44",
+      "classId": "cls_4",
+      "subjectId": "sub_8",
+      "teacherId": "tea_12",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "double",
+      "roomIds": [
+        "room_8"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_45",
+      "classId": "cls_4",
+      "subjectId": "sub_9",
+      "teacherId": "tea_15",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [
+        "room_10"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_46",
+      "classId": "cls_4",
+      "subjectId": "sub_10",
+      "teacherId": "tea_14",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "double",
+      "roomIds": [
+        "room_9"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_47",
+      "classId": "cls_4",
+      "subjectId": "sub_11",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_48",
+      "classId": "cls_4",
+      "subjectId": "sub_12",
+      "teacherId": "tea_13",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_49",
+      "classId": "cls_5",
+      "subjectId": "sub_1",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_50",
+      "classId": "cls_5",
+      "subjectId": "sub_2",
+      "teacherId": "tea_2",
+      "groupIds": [],
+      "periodsPerWeek": 5,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_51",
+      "classId": "cls_5",
+      "subjectId": "sub_3",
+      "teacherId": "tea_4",
+      "groupIds": [],
+      "periodsPerWeek": 5,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_52",
+      "classId": "cls_5",
+      "subjectId": "sub_4",
+      "teacherId": "tea_6",
+      "groupIds": [],
+      "periodsPerWeek": 4,
+      "pattern": "double",
+      "roomIds": [
+        "room_7"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_53",
+      "classId": "cls_5",
+      "subjectId": "sub_5",
+      "teacherId": "tea_8",
+      "groupIds": [],
+      "periodsPerWeek": 4,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_54",
+      "classId": "cls_5",
+      "subjectId": "sub_6",
+      "teacherId": "tea_11",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_55",
+      "classId": "cls_5",
+      "subjectId": "sub_7",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_56",
+      "classId": "cls_5",
+      "subjectId": "sub_8",
+      "teacherId": "tea_12",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "double",
+      "roomIds": [
+        "room_8"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_57",
+      "classId": "cls_5",
+      "subjectId": "sub_9",
+      "teacherId": "tea_15",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [
+        "room_10"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_58",
+      "classId": "cls_5",
+      "subjectId": "sub_10",
+      "teacherId": "tea_14",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "double",
+      "roomIds": [
+        "room_9"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_59",
+      "classId": "cls_5",
+      "subjectId": "sub_11",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_60",
+      "classId": "cls_5",
+      "subjectId": "sub_12",
+      "teacherId": "tea_13",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_61",
+      "classId": "cls_6",
+      "subjectId": "sub_1",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_62",
+      "classId": "cls_6",
+      "subjectId": "sub_2",
+      "teacherId": "tea_2",
+      "groupIds": [],
+      "periodsPerWeek": 5,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_63",
+      "classId": "cls_6",
+      "subjectId": "sub_3",
+      "teacherId": "tea_4",
+      "groupIds": [],
+      "periodsPerWeek": 5,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_64",
+      "classId": "cls_6",
+      "subjectId": "sub_4",
+      "teacherId": "tea_6",
+      "groupIds": [],
+      "periodsPerWeek": 4,
+      "pattern": "double",
+      "roomIds": [
+        "room_7"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_65",
+      "classId": "cls_6",
+      "subjectId": "sub_5",
+      "teacherId": "tea_8",
+      "groupIds": [],
+      "periodsPerWeek": 4,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_66",
+      "classId": "cls_6",
+      "subjectId": "sub_6",
+      "teacherId": "tea_11",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_67",
+      "classId": "cls_6",
+      "subjectId": "sub_7",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_68",
+      "classId": "cls_6",
+      "subjectId": "sub_8",
+      "teacherId": "tea_12",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "double",
+      "roomIds": [
+        "room_8"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_69",
+      "classId": "cls_6",
+      "subjectId": "sub_9",
+      "teacherId": "tea_15",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [
+        "room_10"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_70",
+      "classId": "cls_6",
+      "subjectId": "sub_10",
+      "teacherId": "tea_14",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "double",
+      "roomIds": [
+        "room_9"
+      ],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_71",
+      "classId": "cls_6",
+      "subjectId": "sub_11",
+      "teacherId": "tea_9",
+      "groupIds": [],
+      "periodsPerWeek": 1,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    },
+    {
+      "id": "les_72",
+      "classId": "cls_6",
+      "subjectId": "sub_12",
+      "teacherId": "tea_13",
+      "groupIds": [],
+      "periodsPerWeek": 2,
+      "pattern": "single",
+      "roomIds": [],
+      "locked": false,
+      "notes": ""
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel_1",
+      "subjectAId": "sub_3",
+      "subjectBId": "sub_4",
+      "classIds": [],
+      "type": "notConsecutive",
+      "hard": true,
+      "enabled": true,
+      "notes": "تخفيف الحمل الذهني بين الرياضيات والعلوم"
+    },
+    {
+      "id": "rel_2",
+      "subjectAId": "sub_5",
+      "subjectBId": "sub_12",
+      "classIds": [],
+      "type": "notSameDay",
+      "hard": false,
+      "enabled": true,
+      "notes": "تنويع اللغات على أيام الأسبوع"
+    }
+  ],
+  "placements": [
+    {
+      "key": "les_1#0",
+      "lessonId": "les_1",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 4,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_10#0",
+      "lessonId": "les_10",
+      "session": 0,
+      "block": 0,
+      "day": 3,
+      "period": 4,
+      "roomId": "room_9",
+      "locked": false
+    },
+    {
+      "key": "les_10#1",
+      "lessonId": "les_10",
+      "session": 1,
+      "block": 0,
+      "day": 3,
+      "period": 5,
+      "roomId": "room_9",
+      "locked": false
+    },
+    {
+      "key": "les_11#0",
+      "lessonId": "les_11",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 5,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_12#1",
+      "lessonId": "les_12",
+      "session": 1,
+      "block": 1,
+      "day": 3,
+      "period": 2,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_12#0",
+      "lessonId": "les_12",
+      "session": 0,
+      "block": 0,
+      "day": 2,
+      "period": 4,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_13#0",
+      "lessonId": "les_13",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 3,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_14#4",
+      "lessonId": "les_14",
+      "session": 4,
+      "block": 4,
+      "day": 2,
+      "period": 1,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_14#0",
+      "lessonId": "les_14",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 2,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_14#3",
+      "lessonId": "les_14",
+      "session": 3,
+      "block": 3,
+      "day": 3,
+      "period": 2,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_14#1",
+      "lessonId": "les_14",
+      "session": 1,
+      "block": 1,
+      "day": 0,
+      "period": 3,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_14#2",
+      "lessonId": "les_14",
+      "session": 2,
+      "block": 2,
+      "day": 1,
+      "period": 4,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_15#3",
+      "lessonId": "les_15",
+      "session": 3,
+      "block": 3,
+      "day": 2,
+      "period": 0,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_15#0",
+      "lessonId": "les_15",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 1,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_15#1",
+      "lessonId": "les_15",
+      "session": 1,
+      "block": 1,
+      "day": 3,
+      "period": 3,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_15#4",
+      "lessonId": "les_15",
+      "session": 4,
+      "block": 4,
+      "day": 1,
+      "period": 3,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_15#2",
+      "lessonId": "les_15",
+      "session": 2,
+      "block": 2,
+      "day": 0,
+      "period": 4,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_16#0",
+      "lessonId": "les_16",
+      "session": 0,
+      "block": 0,
+      "day": 2,
+      "period": 2,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_16#1",
+      "lessonId": "les_16",
+      "session": 1,
+      "block": 0,
+      "day": 2,
+      "period": 3,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_16#2",
+      "lessonId": "les_16",
+      "session": 2,
+      "block": 1,
+      "day": 1,
+      "period": 5,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_16#3",
+      "lessonId": "les_16",
+      "session": 3,
+      "block": 1,
+      "day": 1,
+      "period": 6,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_17#0",
+      "lessonId": "les_17",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 0,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_17#3",
+      "lessonId": "les_17",
+      "session": 3,
+      "block": 3,
+      "day": 3,
+      "period": 1,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_17#2",
+      "lessonId": "les_17",
+      "session": 2,
+      "block": 2,
+      "day": 0,
+      "period": 2,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_17#1",
+      "lessonId": "les_17",
+      "session": 1,
+      "block": 1,
+      "day": 2,
+      "period": 4,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_18#0",
+      "lessonId": "les_18",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 2,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_18#1",
+      "lessonId": "les_18",
+      "session": 1,
+      "block": 1,
+      "day": 4,
+      "period": 4,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_19#1",
+      "lessonId": "les_19",
+      "session": 1,
+      "block": 1,
+      "day": 0,
+      "period": 1,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_19#0",
+      "lessonId": "les_19",
+      "session": 0,
+      "block": 0,
+      "day": 3,
+      "period": 6,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_2#4",
+      "lessonId": "les_2",
+      "session": 4,
+      "block": 4,
+      "day": 0,
+      "period": 1,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_2#0",
+      "lessonId": "les_2",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 3,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_2#1",
+      "lessonId": "les_2",
+      "session": 1,
+      "block": 1,
+      "day": 4,
+      "period": 3,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_2#3",
+      "lessonId": "les_2",
+      "session": 3,
+      "block": 3,
+      "day": 2,
+      "period": 3,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_2#2",
+      "lessonId": "les_2",
+      "session": 2,
+      "block": 2,
+      "day": 3,
+      "period": 3,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_20#0",
+      "lessonId": "les_20",
+      "session": 0,
+      "block": 0,
+      "day": 3,
+      "period": 4,
+      "roomId": "room_8",
+      "locked": false
+    },
+    {
+      "key": "les_20#1",
+      "lessonId": "les_20",
+      "session": 1,
+      "block": 0,
+      "day": 3,
+      "period": 5,
+      "roomId": "room_8",
+      "locked": false
+    },
+    {
+      "key": "les_21#0",
+      "lessonId": "les_21",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 5,
+      "roomId": "room_10",
+      "locked": false
+    },
+    {
+      "key": "les_22#0",
+      "lessonId": "les_22",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 5,
+      "roomId": "room_9",
+      "locked": false
+    },
+    {
+      "key": "les_22#1",
+      "lessonId": "les_22",
+      "session": 1,
+      "block": 0,
+      "day": 0,
+      "period": 6,
+      "roomId": "room_9",
+      "locked": false
+    },
+    {
+      "key": "les_23#0",
+      "lessonId": "les_23",
+      "session": 0,
+      "block": 0,
+      "day": 2,
+      "period": 5,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_24#1",
+      "lessonId": "les_24",
+      "session": 1,
+      "block": 1,
+      "day": 0,
+      "period": 0,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_24#0",
+      "lessonId": "les_24",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 1,
+      "roomId": "room_2",
+      "locked": false
+    },
+    {
+      "key": "les_25#0",
+      "lessonId": "les_25",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 3,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_26#4",
+      "lessonId": "les_26",
+      "session": 4,
+      "block": 4,
+      "day": 4,
+      "period": 1,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_26#0",
+      "lessonId": "les_26",
+      "session": 0,
+      "block": 0,
+      "day": 3,
+      "period": 1,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_26#1",
+      "lessonId": "les_26",
+      "session": 1,
+      "block": 1,
+      "day": 2,
+      "period": 2,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_26#2",
+      "lessonId": "les_26",
+      "session": 2,
+      "block": 2,
+      "day": 1,
+      "period": 2,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_26#3",
+      "lessonId": "les_26",
+      "session": 3,
+      "block": 3,
+      "day": 0,
+      "period": 6,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_27#3",
+      "lessonId": "les_27",
+      "session": 3,
+      "block": 3,
+      "day": 0,
+      "period": 2,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_27#4",
+      "lessonId": "les_27",
+      "session": 4,
+      "block": 4,
+      "day": 2,
+      "period": 3,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_27#2",
+      "lessonId": "les_27",
+      "session": 2,
+      "block": 2,
+      "day": 4,
+      "period": 3,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_27#0",
+      "lessonId": "les_27",
+      "session": 0,
+      "block": 0,
+      "day": 3,
+      "period": 4,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_27#1",
+      "lessonId": "les_27",
+      "session": 1,
+      "block": 1,
+      "day": 1,
+      "period": 4,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_28#0",
+      "lessonId": "les_28",
+      "session": 0,
+      "block": 0,
+      "day": 2,
+      "period": 0,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_28#1",
+      "lessonId": "les_28",
+      "session": 1,
+      "block": 0,
+      "day": 2,
+      "period": 1,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_28#2",
+      "lessonId": "les_28",
+      "session": 2,
+      "block": 1,
+      "day": 0,
+      "period": 4,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_28#3",
+      "lessonId": "les_28",
+      "session": 3,
+      "block": 1,
+      "day": 0,
+      "period": 5,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_29#1",
+      "lessonId": "les_29",
+      "session": 1,
+      "block": 1,
+      "day": 3,
+      "period": 0,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_29#2",
+      "lessonId": "les_29",
+      "session": 2,
+      "block": 2,
+      "day": 1,
+      "period": 1,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_29#0",
+      "lessonId": "les_29",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 3,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_29#3",
+      "lessonId": "les_29",
+      "session": 3,
+      "block": 3,
+      "day": 2,
+      "period": 5,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_3#4",
+      "lessonId": "les_3",
+      "session": 4,
+      "block": 4,
+      "day": 0,
+      "period": 0,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_3#2",
+      "lessonId": "les_3",
+      "session": 2,
+      "block": 2,
+      "day": 3,
+      "period": 1,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_3#0",
+      "lessonId": "les_3",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 2,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_3#1",
+      "lessonId": "les_3",
+      "session": 1,
+      "block": 1,
+      "day": 2,
+      "period": 2,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_3#3",
+      "lessonId": "les_3",
+      "session": 3,
+      "block": 3,
+      "day": 4,
+      "period": 2,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_30#0",
+      "lessonId": "les_30",
+      "session": 0,
+      "block": 0,
+      "day": 3,
+      "period": 3,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_30#1",
+      "lessonId": "les_30",
+      "session": 1,
+      "block": 1,
+      "day": 4,
+      "period": 6,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_31#0",
+      "lessonId": "les_31",
+      "session": 0,
+      "block": 0,
+      "day": 2,
+      "period": 4,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_31#1",
+      "lessonId": "les_31",
+      "session": 1,
+      "block": 1,
+      "day": 2,
+      "period": 6,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_32#0",
+      "lessonId": "les_32",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 4,
+      "roomId": "room_8",
+      "locked": false
+    },
+    {
+      "key": "les_32#1",
+      "lessonId": "les_32",
+      "session": 1,
+      "block": 0,
+      "day": 4,
+      "period": 5,
+      "roomId": "room_8",
+      "locked": false
+    },
+    {
+      "key": "les_33#0",
+      "lessonId": "les_33",
+      "session": 0,
+      "block": 0,
+      "day": 3,
+      "period": 5,
+      "roomId": "room_10",
+      "locked": false
+    },
+    {
+      "key": "les_34#0",
+      "lessonId": "les_34",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 5,
+      "roomId": "room_9",
+      "locked": false
+    },
+    {
+      "key": "les_34#1",
+      "lessonId": "les_34",
+      "session": 1,
+      "block": 0,
+      "day": 1,
+      "period": 6,
+      "roomId": "room_9",
+      "locked": false
+    },
+    {
+      "key": "les_35#0",
+      "lessonId": "les_35",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 0,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_36#0",
+      "lessonId": "les_36",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 1,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_36#1",
+      "lessonId": "les_36",
+      "session": 1,
+      "block": 1,
+      "day": 3,
+      "period": 6,
+      "roomId": "room_3",
+      "locked": false
+    },
+    {
+      "key": "les_37#0",
+      "lessonId": "les_37",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 3,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_38#2",
+      "lessonId": "les_38",
+      "session": 2,
+      "block": 2,
+      "day": 2,
+      "period": 1,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_38#0",
+      "lessonId": "les_38",
+      "session": 0,
+      "block": 0,
+      "day": 3,
+      "period": 1,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_38#1",
+      "lessonId": "les_38",
+      "session": 1,
+      "block": 1,
+      "day": 0,
+      "period": 2,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_38#4",
+      "lessonId": "les_38",
+      "session": 4,
+      "block": 4,
+      "day": 1,
+      "period": 2,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_38#3",
+      "lessonId": "les_38",
+      "session": 3,
+      "block": 3,
+      "day": 4,
+      "period": 2,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_39#0",
+      "lessonId": "les_39",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 0,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_39#3",
+      "lessonId": "les_39",
+      "session": 3,
+      "block": 3,
+      "day": 3,
+      "period": 0,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_39#4",
+      "lessonId": "les_39",
+      "session": 4,
+      "block": 4,
+      "day": 2,
+      "period": 2,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_39#1",
+      "lessonId": "les_39",
+      "session": 1,
+      "block": 1,
+      "day": 4,
+      "period": 4,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_39#2",
+      "lessonId": "les_39",
+      "session": 2,
+      "block": 2,
+      "day": 1,
+      "period": 4,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_4#2",
+      "lessonId": "les_4",
+      "session": 2,
+      "block": 1,
+      "day": 0,
+      "period": 2,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_4#3",
+      "lessonId": "les_4",
+      "session": 3,
+      "block": 1,
+      "day": 0,
+      "period": 3,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_4#0",
+      "lessonId": "les_4",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 4,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_4#1",
+      "lessonId": "les_4",
+      "session": 1,
+      "block": 0,
+      "day": 4,
+      "period": 5,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_40#0",
+      "lessonId": "les_40",
+      "session": 0,
+      "block": 0,
+      "day": 3,
+      "period": 2,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_40#1",
+      "lessonId": "les_40",
+      "session": 1,
+      "block": 0,
+      "day": 3,
+      "period": 3,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_40#2",
+      "lessonId": "les_40",
+      "session": 2,
+      "block": 1,
+      "day": 2,
+      "period": 4,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_40#3",
+      "lessonId": "les_40",
+      "session": 3,
+      "block": 1,
+      "day": 2,
+      "period": 5,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_41#0",
+      "lessonId": "les_41",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 1,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_41#1",
+      "lessonId": "les_41",
+      "session": 1,
+      "block": 1,
+      "day": 1,
+      "period": 3,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_41#2",
+      "lessonId": "les_41",
+      "session": 2,
+      "block": 2,
+      "day": 2,
+      "period": 3,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_41#3",
+      "lessonId": "les_41",
+      "session": 3,
+      "block": 3,
+      "day": 4,
+      "period": 3,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_42#1",
+      "lessonId": "les_42",
+      "session": 1,
+      "block": 1,
+      "day": 0,
+      "period": 4,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_42#0",
+      "lessonId": "les_42",
+      "session": 0,
+      "block": 0,
+      "day": 3,
+      "period": 4,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_43#1",
+      "lessonId": "les_43",
+      "session": 1,
+      "block": 1,
+      "day": 4,
+      "period": 1,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_43#0",
+      "lessonId": "les_43",
+      "session": 0,
+      "block": 0,
+      "day": 3,
+      "period": 5,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_44#0",
+      "lessonId": "les_44",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 5,
+      "roomId": "room_8",
+      "locked": false
+    },
+    {
+      "key": "les_44#1",
+      "lessonId": "les_44",
+      "session": 1,
+      "block": 0,
+      "day": 1,
+      "period": 6,
+      "roomId": "room_8",
+      "locked": false
+    },
+    {
+      "key": "les_45#0",
+      "lessonId": "les_45",
+      "session": 0,
+      "block": 0,
+      "day": 2,
+      "period": 6,
+      "roomId": "room_10",
+      "locked": false
+    },
+    {
+      "key": "les_46#0",
+      "lessonId": "les_46",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 5,
+      "roomId": "room_9",
+      "locked": false
+    },
+    {
+      "key": "les_46#1",
+      "lessonId": "les_46",
+      "session": 1,
+      "block": 0,
+      "day": 4,
+      "period": 6,
+      "roomId": "room_9",
+      "locked": false
+    },
+    {
+      "key": "les_47#0",
+      "lessonId": "les_47",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 1,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_48#1",
+      "lessonId": "les_48",
+      "session": 1,
+      "block": 1,
+      "day": 2,
+      "period": 0,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_48#0",
+      "lessonId": "les_48",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 5,
+      "roomId": "room_4",
+      "locked": false
+    },
+    {
+      "key": "les_49#0",
+      "lessonId": "les_49",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 5,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_5#2",
+      "lessonId": "les_5",
+      "session": 2,
+      "block": 2,
+      "day": 1,
+      "period": 0,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_5#1",
+      "lessonId": "les_5",
+      "session": 1,
+      "block": 1,
+      "day": 4,
+      "period": 1,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_5#0",
+      "lessonId": "les_5",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 4,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_5#3",
+      "lessonId": "les_5",
+      "session": 3,
+      "block": 3,
+      "day": 2,
+      "period": 6,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_50#3",
+      "lessonId": "les_50",
+      "session": 3,
+      "block": 3,
+      "day": 1,
+      "period": 0,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_50#0",
+      "lessonId": "les_50",
+      "session": 0,
+      "block": 0,
+      "day": 2,
+      "period": 0,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_50#4",
+      "lessonId": "les_50",
+      "session": 4,
+      "block": 4,
+      "day": 0,
+      "period": 3,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_50#1",
+      "lessonId": "les_50",
+      "session": 1,
+      "block": 1,
+      "day": 3,
+      "period": 3,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_50#2",
+      "lessonId": "les_50",
+      "session": 2,
+      "block": 2,
+      "day": 4,
+      "period": 4,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_51#0",
+      "lessonId": "les_51",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 1,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_51#2",
+      "lessonId": "les_51",
+      "session": 2,
+      "block": 2,
+      "day": 1,
+      "period": 1,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_51#1",
+      "lessonId": "les_51",
+      "session": 1,
+      "block": 1,
+      "day": 2,
+      "period": 1,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_51#4",
+      "lessonId": "les_51",
+      "session": 4,
+      "block": 4,
+      "day": 3,
+      "period": 2,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_51#3",
+      "lessonId": "les_51",
+      "session": 3,
+      "block": 3,
+      "day": 4,
+      "period": 3,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_52#0",
+      "lessonId": "les_52",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 0,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_52#1",
+      "lessonId": "les_52",
+      "session": 1,
+      "block": 0,
+      "day": 4,
+      "period": 1,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_52#2",
+      "lessonId": "les_52",
+      "session": 2,
+      "block": 1,
+      "day": 3,
+      "period": 4,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_52#3",
+      "lessonId": "les_52",
+      "session": 3,
+      "block": 1,
+      "day": 3,
+      "period": 5,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_53#0",
+      "lessonId": "les_53",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 0,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_53#2",
+      "lessonId": "les_53",
+      "session": 2,
+      "block": 2,
+      "day": 4,
+      "period": 2,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_53#1",
+      "lessonId": "les_53",
+      "session": 1,
+      "block": 1,
+      "day": 2,
+      "period": 4,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_53#3",
+      "lessonId": "les_53",
+      "session": 3,
+      "block": 3,
+      "day": 1,
+      "period": 4,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_54#1",
+      "lessonId": "les_54",
+      "session": 1,
+      "block": 1,
+      "day": 3,
+      "period": 1,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_54#0",
+      "lessonId": "les_54",
+      "session": 0,
+      "block": 0,
+      "day": 2,
+      "period": 5,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_55#0",
+      "lessonId": "les_55",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 4,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_55#1",
+      "lessonId": "les_55",
+      "session": 1,
+      "block": 1,
+      "day": 4,
+      "period": 5,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_56#0",
+      "lessonId": "les_56",
+      "session": 0,
+      "block": 0,
+      "day": 2,
+      "period": 2,
+      "roomId": "room_8",
+      "locked": false
+    },
+    {
+      "key": "les_56#1",
+      "lessonId": "les_56",
+      "session": 1,
+      "block": 0,
+      "day": 2,
+      "period": 3,
+      "roomId": "room_8",
+      "locked": false
+    },
+    {
+      "key": "les_57#0",
+      "lessonId": "les_57",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 5,
+      "roomId": "room_10",
+      "locked": false
+    },
+    {
+      "key": "les_58#0",
+      "lessonId": "les_58",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 2,
+      "roomId": "room_9",
+      "locked": false
+    },
+    {
+      "key": "les_58#1",
+      "lessonId": "les_58",
+      "session": 1,
+      "block": 0,
+      "day": 1,
+      "period": 3,
+      "roomId": "room_9",
+      "locked": false
+    },
+    {
+      "key": "les_59#0",
+      "lessonId": "les_59",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 6,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_6#1",
+      "lessonId": "les_6",
+      "session": 1,
+      "block": 1,
+      "day": 1,
+      "period": 1,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_6#0",
+      "lessonId": "les_6",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 5,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_60#0",
+      "lessonId": "les_60",
+      "session": 0,
+      "block": 0,
+      "day": 3,
+      "period": 0,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_60#1",
+      "lessonId": "les_60",
+      "session": 1,
+      "block": 1,
+      "day": 0,
+      "period": 6,
+      "roomId": "room_5",
+      "locked": false
+    },
+    {
+      "key": "les_61#0",
+      "lessonId": "les_61",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 4,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_62#0",
+      "lessonId": "les_62",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 3,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_62#1",
+      "lessonId": "les_62",
+      "session": 1,
+      "block": 1,
+      "day": 3,
+      "period": 4,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_62#2",
+      "lessonId": "les_62",
+      "session": 2,
+      "block": 2,
+      "day": 0,
+      "period": 4,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_62#3",
+      "lessonId": "les_62",
+      "session": 3,
+      "block": 3,
+      "day": 1,
+      "period": 4,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_62#4",
+      "lessonId": "les_62",
+      "session": 4,
+      "block": 4,
+      "day": 2,
+      "period": 6,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_63#1",
+      "lessonId": "les_63",
+      "session": 1,
+      "block": 1,
+      "day": 3,
+      "period": 1,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_63#0",
+      "lessonId": "les_63",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 2,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_63#3",
+      "lessonId": "les_63",
+      "session": 3,
+      "block": 3,
+      "day": 0,
+      "period": 3,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_63#4",
+      "lessonId": "les_63",
+      "session": 4,
+      "block": 4,
+      "day": 1,
+      "period": 3,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_63#2",
+      "lessonId": "les_63",
+      "session": 2,
+      "block": 2,
+      "day": 2,
+      "period": 3,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_64#0",
+      "lessonId": "les_64",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 0,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_64#2",
+      "lessonId": "les_64",
+      "session": 2,
+      "block": 1,
+      "day": 0,
+      "period": 0,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_64#1",
+      "lessonId": "les_64",
+      "session": 1,
+      "block": 0,
+      "day": 1,
+      "period": 1,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_64#3",
+      "lessonId": "les_64",
+      "session": 3,
+      "block": 1,
+      "day": 0,
+      "period": 1,
+      "roomId": "room_7",
+      "locked": false
+    },
+    {
+      "key": "les_65#0",
+      "lessonId": "les_65",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 1,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_65#1",
+      "lessonId": "les_65",
+      "session": 1,
+      "block": 1,
+      "day": 1,
+      "period": 2,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_65#2",
+      "lessonId": "les_65",
+      "session": 2,
+      "block": 2,
+      "day": 2,
+      "period": 2,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_65#3",
+      "lessonId": "les_65",
+      "session": 3,
+      "block": 3,
+      "day": 0,
+      "period": 2,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_66#1",
+      "lessonId": "les_66",
+      "session": 1,
+      "block": 1,
+      "day": 3,
+      "period": 5,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_66#0",
+      "lessonId": "les_66",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 5,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_67#1",
+      "lessonId": "les_67",
+      "session": 1,
+      "block": 1,
+      "day": 2,
+      "period": 1,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_67#0",
+      "lessonId": "les_67",
+      "session": 0,
+      "block": 0,
+      "day": 4,
+      "period": 6,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_68#0",
+      "lessonId": "les_68",
+      "session": 0,
+      "block": 0,
+      "day": 2,
+      "period": 4,
+      "roomId": "room_8",
+      "locked": false
+    },
+    {
+      "key": "les_68#1",
+      "lessonId": "les_68",
+      "session": 1,
+      "block": 0,
+      "day": 2,
+      "period": 5,
+      "roomId": "room_8",
+      "locked": false
+    },
+    {
+      "key": "les_69#0",
+      "lessonId": "les_69",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 5,
+      "roomId": "room_10",
+      "locked": false
+    },
+    {
+      "key": "les_7#1",
+      "lessonId": "les_7",
+      "session": 1,
+      "block": 1,
+      "day": 4,
+      "period": 0,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_7#0",
+      "lessonId": "les_7",
+      "session": 0,
+      "block": 0,
+      "day": 0,
+      "period": 6,
+      "roomId": "room_1",
+      "locked": false
+    },
+    {
+      "key": "les_70#0",
+      "lessonId": "les_70",
+      "session": 0,
+      "block": 0,
+      "day": 3,
+      "period": 2,
+      "roomId": "room_9",
+      "locked": false
+    },
+    {
+      "key": "les_70#1",
+      "lessonId": "les_70",
+      "session": 1,
+      "block": 0,
+      "day": 3,
+      "period": 3,
+      "roomId": "room_9",
+      "locked": false
+    },
+    {
+      "key": "les_71#0",
+      "lessonId": "les_71",
+      "session": 0,
+      "block": 0,
+      "day": 2,
+      "period": 0,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_72#1",
+      "lessonId": "les_72",
+      "session": 1,
+      "block": 1,
+      "day": 4,
+      "period": 0,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_72#0",
+      "lessonId": "les_72",
+      "session": 0,
+      "block": 0,
+      "day": 1,
+      "period": 5,
+      "roomId": "room_6",
+      "locked": false
+    },
+    {
+      "key": "les_8#0",
+      "lessonId": "les_8",
+      "session": 0,
+      "block": 0,
+      "day": 2,
+      "period": 0,
+      "roomId": "room_8",
+      "locked": false
+    },
+    {
+      "key": "les_8#1",
+      "lessonId": "les_8",
+      "session": 1,
+      "block": 0,
+      "day": 2,
+      "period": 1,
+      "roomId": "room_8",
+      "locked": false
+    },
+    {
+      "key": "les_9#0",
+      "lessonId": "les_9",
+      "session": 0,
+      "block": 0,
+      "day": 2,
+      "period": 5,
+      "roomId": "room_10",
+      "locked": false
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-11-11T04:36:58.385Z",
+    "updatedAt": "2026-11-11T04:36:59.611Z",
+    "generatedAt": "2026-11-11T04:36:59.611Z",
+    "version": 1
+  }
+}

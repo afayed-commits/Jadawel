@@ -1,0 +1,38 @@
+(node:6756) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[e2e] launched — C:\Users\Admin\AppData\Local\Temp\jadawel-e2e-2026-11-12T03-32-38-281Z
+[e2e] PASS — document direction is RTL
+[e2e] PASS — window title contains the app name
+[e2e] PASS — application shell rendered
+[e2e] PASS — dashboard KPI cards rendered
+[e2e] PASS — page "الجدول الأسبوعي" renders its container
+[e2e] PASS — page "حصص المنهج" renders its container
+[e2e] PASS — page "حصص المنهج" shows its heading (نصاب الشعب والمعلمين)
+[e2e] PASS — page "الشعب والمعلمين" renders its container
+[e2e] PASS — page "الشعب والمعلمين" shows its heading (الشعب والمعلمون والمواد والقاعات)
+[e2e] PASS — page "القيود والعلاقات" renders its container
+[e2e] PASS — page "القيود والعلاقات" shows its heading (اضبط قواعد الجدولة)
+[e2e] PASS — page "التحليل والجودة" renders its container
+[e2e] PASS — page "التحليل والجودة" shows its heading (افحص جدولك قبل اعتماده)
+[e2e] PASS — page "النسخ الاحتياطي" renders its container
+[e2e] PASS — page "النسخ الاحتياطي" shows its heading (بياناتك محفوظة محلياً وبأمان)
+[e2e] PASS — page "الإعدادات" renders its container
+[e2e] PASS — page "الإعدادات" shows its heading (هوية المدرسة والتقويم والمحرك)
+[e2e] PASS — settings shows 7 periods (got 7)
+[e2e] PASS — settings shows weekday toggles (got 7)
+[e2e] PASS — new subject appears in the data grid
+[e2e] PASS — timetable starts empty after clearing (0 chips)
+[e2e] PASS — timetable shows generated sessions (0 → 31)
+[e2e] PASS — no pending sessions after generation (0 حصة غير مجدولة)
+[e2e] PASS — schedule still populated after optimization
+[e2e] PASS — analysis reports no hard conflicts (لا تعارضات صارمة)
+[e2e] PASS — backup created (1 → 2)
+[e2e] PASS — dark theme applied
+[e2e] PASS — window resizes (1180x760)
+[e2e] PASS — theme persisted across relaunch
+[e2e] PASS — new subject persisted across relaunch
+[e2e] PASS — generated schedule persisted (186 sessions)
+[e2e] PASS — no renderer runtime errors (0)
+[e2e] userData: C:\Users\Admin\AppData\Local\Temp\jadawel-e2e-2026-11-12T03-32-38-281Z
+[e2e] screenshots: C:\Users\Admin\Documents\Default Project\Jadawel\tests\screenshots
+[e2e] ALL CHECKS PASSED

@@ -1,0 +1,136 @@
+/* ------------------------------------------------------------------ */
+/* Print                                                               */
+/* ------------------------------------------------------------------ */
+
+@page {
+  size: A4 landscape;
+  margin: 9mm;
+}
+
+@media print {
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #ffffff;
+    --surface-3: #f4f6f4;
+    --text: #111111;
+    --text-2: #333333;
+    --text-3: #666666;
+    --border: #cfd6cf;
+    --chart-track: #eef2ee;
+  }
+
+  html,
+  body,
+  #root,
+  .app-frame,
+  .app-body,
+  .main,
+  .content {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .titlebar,
+  .sidebar,
+  .topbar,
+  .tt-toolbar,
+  .tt-pending,
+  .tt-legend,
+  .tt-summary,
+  .page-header-actions,
+  .toast-host,
+  .gen-layer,
+  .modal-layer {
+    display: none !important;
+  }
+
+  .page {
+    gap: 10px !important;
+    max-width: none !important;
+  }
+
+  .card,
+  .tt-card {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+    break-inside: avoid;
+  }
+
+  .tt-scroll {
+    max-height: none !important;
+    overflow: visible !important;
+    min-height: 0 !important;
+  }
+
+  .tt-grid {
+    min-width: 0 !important;
+  }
+
+  .tt-head,
+  .tt-corner,
+  .tt-time {
+    position: static !important;
+    background: #f3f6f3 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .tt-cell {
+    min-height: 58px !important;
+  }
+
+  .tt-chip {
+    min-height: 50px !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    animation: none !important;
+  }
+
+  .tt-print-head {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 4px 9px;
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 8px;
+  }
+
+  .tt-print-head h2 {
+    font-size: 15px;
+    color: #111;
+  }
+
+  .tt-print-head small {
+    font-size: 9px;
+    color: #555;
+  }
+
+  .bar-fill,
+  .hbar-fill,
+  .util-fill,
+  .score-bar-fill {
+    animation: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .kpi-card,
+  .hero,
+  .entity-card,
+  .backup-card,
+  .issue-item {
+    break-inside: avoid;
+  }
+
+  .hero {
+    background: #0f766e !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

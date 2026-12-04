@@ -1,0 +1,45 @@
+{
+  "name": "jadawel",
+  "version": "1.2.1",
+  "description": "Jadawel - Arabic school timetable platform",
+  "main": "out/main/index.js",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx scripts/make-seed.ts",
+    "icon": "tsx scripts/make-icon.ts",
+    "dist": "npm run build && electron-builder --win nsis portable",
+    "dist:dir": "npm run build && electron-builder --dir",
+    "test:ui": "npm run build && node scripts/e2e.mjs",
+    "test:files": "npm run build && node scripts/e2e-files.mjs",
+    "test:packaged": "node scripts/e2e-packaged.mjs release/win-unpacked/Jadawel.exe",
+    "start": "electron ."
+  },
+  "keywords": [],
+  "author": "Jadawel",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^2.3.0",
+    "playwright-core": "^1.49.1",
+    "png-to-ico": "^2.1.8",
+    "sharp": "^0.33.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}
