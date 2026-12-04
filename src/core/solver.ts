@@ -630,7 +630,10 @@ export function generateTimetable(
   const rnd = mulberry32(options.seed ?? 20261111);
 
   const basePlacedKeys = new Set(fixed.map((p) => p.key));
-  const bestPartial = { placements: [...fixed], count: 0 };
+  // Best partial attempt so far, selected by placed count first and by soft
+  // score on ties (P0-3): a fuller timetable wins, but among equally full
+  // ones the better-balanced one does.
+  const bestPartial = { placements: [...fixed], count: 0, score: Number.POSITIVE_INFINITY };
   let best: GenerationResult | null = null;
 
   for (let attempt = 0; attempt < attempts; attempt += 1) {
@@ -657,13 +660,17 @@ export function generateTimetable(
       }
     }
 
-    let failed = false;
+    const skippedBlocks: string[] = [];
     for (const [, sessions] of openBlocks) {
       if (sessions.every((s) => placed.has(s.key))) continue;
       const candidates = candidatesForBlock(ctx, placements, sessions, rnd);
       if (!candidates.length) {
-        failed = true;
-        break;
+        // P0-2: skip this block and keep placing the rest instead of
+        // discarding the whole attempt. A skipped block cannot become
+        // placeable later in the same attempt (free slots only shrink),
+        // but the easier blocks after it still can.
+        skippedBlocks.push(blockKey(sessions[0]));
+        continue;
       }
       const pickWindow = attempt === 0 ? 1 : Math.min(3, candidates.length);
       const index = attempt === 0 ? 0 : Math.floor(rnd() * pickWindow);
@@ -672,10 +679,16 @@ export function generateTimetable(
       placements.push(...newPlacements);
       for (const s of sessions) placed.add(s.key);
     }
+    const failed = skippedBlocks.length > 0;
 
-    if (placements.length > bestPartial.count) {
-      bestPartial.placements = placements.map((p) => ({ ...p }));
-      bestPartial.count = placements.length;
+    // Track the best partial attempt by placed count, then soft score.
+    if (placements.length >= bestPartial.count) {
+      const partialScore = computeSoftScore(project, placements);
+      if (placements.length > bestPartial.count || partialScore < bestPartial.score) {
+        bestPartial.placements = placements.map((p) => ({ ...p }));
+        bestPartial.count = placements.length;
+        bestPartial.score = partialScore;
+      }
     }
     if (failed) continue;
 
@@ -705,13 +718,28 @@ export function generateTimetable(
     return best;
   }
 
+  // No attempt placed every session: polish the best partial result before
+  // returning it (P0-3) instead of handing back raw greedy output, then try
+  // to place the sessions that are still unplaced (P0-1).
+  const optimizedPartial = optimizePlacements(project, bestPartial.placements, {
+    iterations: 1500,
+    timeLimitMs: 1500,
+    seed: (options.seed ?? 20261111) + attempts * 17
+  });
+  const repaired = repairUnplaced(project, optimizedPartial, {
+    rounds: 3,
+    seed: (options.seed ?? 20261111) + attempts * 17 + 1
+  });
+  const repairedUnplaced = allSessions
+    .filter((s) => !repaired.some((p) => p.key === s.key))
+    .map((s) => s.key);
   return {
-    placements: bestPartial.placements,
-    unplaced: allSessions.filter((s) => !bestPartial.placements.some((p) => p.key === s.key)).map((s) => s.key),
-    score: computeSoftScore(project, bestPartial.placements),
+    placements: repaired,
+    unplaced: repairedUnplaced,
+    score: computeSoftScore(project, repaired),
     attempts,
     milliseconds: Date.now() - started,
-    success: false
+    success: repairedUnplaced.length === 0
   };
 }
 
@@ -766,6 +794,165 @@ export function optimizePlacements(
       placements = trial;
       score = trialScore;
     }
+  }
+
+  return placements.sort((a, b) => a.lessonId.localeCompare(b.lessonId) || a.period - b.period);
+}
+
+/* ------------------------------------------------------------------ */
+/* Repair (P0-1)                                                       */
+/* ------------------------------------------------------------------ */
+
+export interface RepairOptions {
+  rounds?: number;
+  seed?: number;
+  timeLimitMs?: number;
+}
+
+// Upper bound on expensive ejection attempts per unplaced block, so the
+// repair phase stays bounded even on a fully packed grid.
+const MAX_EJECTION_ATTEMPTS_PER_BLOCK = 24;
+
+/**
+ * Try to place one unplaced block by moving a single conflicting placed
+ * block out of the way (single ejection): for every slot the target could
+ * take, if exactly one placed block collides with it, tentatively remove
+ * that block, check the target fits, then re-place the ejected block at
+ * its cheapest alternative slot (with the target in place). Returns the
+ * new placement list on success, or null when no single ejection works.
+ * Locked blocks are never moved, and only fully placed blocks are moved.
+ */
+function trySingleEjection(
+  ctx: Ctx,
+  placements: Placement[],
+  blocks: Map<string, SessionDef[]>,
+  targetSessions: SessionDef[],
+  rnd: () => number
+): Placement[] | null {
+  const first = targetSessions[0];
+  const lesson = ctx.lessons.get(first.lessonId);
+  if (!lesson) return null;
+  const cls = ctx.classes.get(lesson.classId);
+  const subject = ctx.subjects.get(lesson.subjectId);
+  const teacher = ctx.teachers.get(lesson.teacherId);
+  if (!cls || !subject || !teacher) return null;
+  const rooms = roomCandidates(ctx, lesson, cls);
+  const groups = groupSet(lesson, cls);
+  const len = targetSessions.length;
+
+  let attempts = 0;
+  for (const day of ctx.activeDays) {
+    for (let start = 0; start + len <= ctx.periods; start += 1) {
+      let breakBlocked = false;
+      for (let i = 0; i < len - 1; i += 1) {
+        if (ctx.breaksAfter.has(start + i)) {
+          breakBlocked = true;
+          break;
+        }
+      }
+      if (breakBlocked) continue;
+      for (const room of rooms) {
+        // Collect the distinct placed blocks colliding with this slot
+        // (same teacher, same room, or overlapping class groups).
+        const conflictKeys = new Set<string>();
+        for (let i = 0; i < len; i += 1) {
+          const period = start + i;
+          for (const p of placements) {
+            if (p.day !== day || p.period !== period) continue;
+            const other = ctx.lessons.get(p.lessonId);
+            if (!other) continue;
+            if (other.teacherId === lesson.teacherId || p.roomId === room.id) {
+              conflictKeys.add(`${p.lessonId}::${p.block}`);
+            } else if (other.classId === cls.id) {
+              const otherGroups = groupSet(other, ctx.classes.get(other.classId));
+              if (intersects(groups, otherGroups)) conflictKeys.add(`${p.lessonId}::${p.block}`);
+            }
+          }
+        }
+        if (conflictKeys.size !== 1) continue;
+        if (attempts >= MAX_EJECTION_ATTEMPTS_PER_BLOCK) return null;
+        attempts += 1;
+
+        const [conflictKey] = [...conflictKeys];
+        const conflictSessions = blocks.get(conflictKey);
+        if (!conflictSessions) continue;
+        const conflictPlacements = placements.filter(
+          (p) => `${p.lessonId}::${p.block}` === conflictKey
+        );
+        // Never move locked blocks, and only fully placed blocks.
+        if (conflictPlacements.some((p) => p.locked)) continue;
+        if (conflictPlacements.length !== conflictSessions.length) continue;
+
+        const remaining = placements.filter(
+          (p) => `${p.lessonId}::${p.block}` !== conflictKey
+        );
+        if (
+          !blockFeasible(ctx, remaining, targetSessions, lesson, cls, subject, teacher, day, start, room.id)
+        ) {
+          continue;
+        }
+        const withTarget = [
+          ...remaining,
+          ...placementsForBlock(targetSessions, day, start, room.id)
+        ];
+        const alternatives = candidatesForBlock(ctx, withTarget, conflictSessions, rnd);
+        if (!alternatives.length) continue;
+        const alt = alternatives[0];
+        return [...withTarget, ...placementsForBlock(conflictSessions, alt.day, alt.period, alt.roomId)];
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Targeted repair phase for lessons left unplaced by generation (P0-1).
+ * For every fully unplaced block, first tries a direct placement; if none
+ * exists, tries a single ejection (see trySingleEjection). Repeats for a
+ * few rounds because placing one block can unlock another, and stops early
+ * when a round makes no progress or the time budget is exhausted. The
+ * placed count never decreases: every accepted move adds the target block
+ * while keeping the ejected block placed elsewhere.
+ */
+export function repairUnplaced(
+  project: Project,
+  input: Placement[],
+  options: RepairOptions = {}
+): Placement[] {
+  const ctx = makeCtx(project);
+  const blocks = sessionsByBlock(project);
+  const rnd = mulberry32(options.seed ?? 99173);
+  const maxRounds = Math.max(1, options.rounds ?? 3);
+  const deadline = Date.now() + Math.max(0, options.timeLimitMs ?? 5000);
+  let placements = input.map((p) => ({ ...p }));
+
+  for (let round = 0; round < maxRounds; round += 1) {
+    if (Date.now() > deadline) break;
+    const placedKeys = new Set(placements.map((p) => p.key));
+    // Only fully unplaced blocks: partially placed (double) blocks are the
+    // rare import edge case the optimizer already completes.
+    const unplacedBlocks = [...blocks.entries()].filter(([, sessions]) =>
+      sessions.every((s) => !placedKeys.has(s.key))
+    );
+    if (!unplacedBlocks.length) break;
+    let progressed = false;
+    for (const [, sessions] of unplacedBlocks) {
+      if (Date.now() > deadline) break;
+      if (sessions.every((s) => placements.some((p) => p.key === s.key))) continue;
+      const direct = candidatesForBlock(ctx, placements, sessions, rnd);
+      if (direct.length) {
+        const c = direct[0];
+        placements.push(...placementsForBlock(sessions, c.day, c.period, c.roomId));
+        progressed = true;
+        continue;
+      }
+      const ejected = trySingleEjection(ctx, placements, blocks, sessions, rnd);
+      if (ejected) {
+        placements = ejected;
+        progressed = true;
+      }
+    }
+    if (!progressed) break;
   }
 
   return placements.sort((a, b) => a.lessonId.localeCompare(b.lessonId) || a.period - b.period);
