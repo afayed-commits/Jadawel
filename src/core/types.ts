@@ -160,6 +160,13 @@ export interface ProjectMeta {
   updatedAt: string;
   generatedAt: string | null;
   version: number;
+  /**
+   * Seed used for the last generation run (P0-4). A fresh random seed is
+   * generated for every run from the UI so re-generation actually explores
+   * a new timetable; storing it here lets a result be reproduced by
+   * re-running with the same seed.
+   */
+  generationSeed?: number | null;
 }
 
 export interface Project {

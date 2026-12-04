@@ -296,7 +296,12 @@ export const useAppStore = create<AppState>((set, get) => {
       startProgress(get, set, 'generate');
       const quality = options.quality ?? 'balanced';
       const { quality: _quality, ...rest } = options;
-      const base: GenerationOptions = { ...DEFAULT_OPTIONS[quality], ...rest };
+      // P0-4 — a fresh random seed for every generation run, so pressing
+      // «توليد» again actually explores a new timetable instead of
+      // reproducing the identical one (the solver default stays fixed for
+      // tests). An explicitly passed seed is respected.
+      const seed = rest.seed ?? ((Date.now() ^ Math.floor(Math.random() * 2 ** 31)) >>> 0);
+      const base: GenerationOptions = { ...DEFAULT_OPTIONS[quality], ...rest, seed };
       try {
         if (project.settings.autoBackup) {
           try {
@@ -324,6 +329,7 @@ export const useAppStore = create<AppState>((set, get) => {
         const next = cloneProject(project);
         next.placements = result.placements;
         next.meta.generatedAt = nowISO();
+        next.meta.generationSeed = seed;
         next.meta.updatedAt = nowISO();
         set({ project: next });
         await window.jadawel.saveProject(next);
@@ -381,7 +387,9 @@ export const useAppStore = create<AppState>((set, get) => {
           const result = await runWorker<{ placements: typeof project.placements }>(
             'optimize',
             project,
-            { iterations: 2600, timeLimitMs: 2200 },
+            // P1-7 — standalone «تحسين التوزيع» budget: ~8000 iterations /
+            // 6000ms (runs in the Web Worker, UI stays responsive).
+            { iterations: 8000, timeLimitMs: 6000 },
             (progress, phase) => {
               const state = get().generation;
               set({
@@ -396,8 +404,8 @@ export const useAppStore = create<AppState>((set, get) => {
           placements = result.placements;
         } catch {
           placements = optimizePlacements(project, project.placements, {
-            iterations: 2600,
-            timeLimitMs: 2200
+            iterations: 8000,
+            timeLimitMs: 6000
           });
         }
         const next = cloneProject(project);

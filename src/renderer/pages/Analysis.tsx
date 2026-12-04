@@ -11,6 +11,7 @@ import {
 } from '../components/ui';
 import { Gauge, Heatmap, HBarList, UtilizationGrid } from '../components/Charts';
 import { formatDateTime, latn, percent } from '../lib/format';
+import { computeQuality } from '../lib/quality';
 
 type SeverityFilter = 'all' | 'error' | 'warning' | 'info';
 
@@ -32,13 +33,9 @@ export function AnalysisPage() {
 
   const metrics = analysis.metrics;
 
-  const quality = Math.max(
-    0,
-    Math.min(
-      100,
-      Math.round(100 - metrics.errors * 9 - Math.min(18, metrics.warnings * 0.6) - (metrics.pendingSessions > 0 ? 16 : 0))
-    )
-  );
+  // P2-11 — normalized, size-aware quality, shared with the dashboard so
+  // both pages always agree. See src/renderer/lib/quality.ts.
+  const { quality, conflictFree, gapFree } = computeQuality(metrics, analysis.teacherLoads);
 
   const errorCount = metrics.errors;
   const warningCount = metrics.warnings;
@@ -97,8 +94,8 @@ export function AnalysisPage() {
 
   const components = [
     { label: 'نسبة التعبئة', value: metrics.fillRate, color: 'var(--primary)' },
-    { label: 'خلوّ التعارضات', value: Math.max(0, 100 - errorCount * 18), color: 'var(--success)' },
-    { label: 'قلة الفراغات', value: Math.max(0, 100 - metrics.teacherWindows * 3), color: 'var(--gold)' },
+    { label: 'خلوّ التعارضات', value: Math.round(conflictFree), color: 'var(--success)' },
+    { label: 'قلة الفراغات', value: Math.round(gapFree), color: 'var(--gold)' },
     { label: 'توازن الأيام', value: Math.max(0, Math.round(100 - dayVariance * 9)), color: 'var(--info)' }
   ];
 

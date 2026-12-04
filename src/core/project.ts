@@ -210,6 +210,10 @@ export function normalizeProject(raw: unknown): Project {
       createdAt: text(r.meta?.createdAt, nowISO()),
       updatedAt: text(r.meta?.updatedAt, nowISO()),
       generatedAt: r.meta?.generatedAt ? text(r.meta.generatedAt) : null,
+      generationSeed:
+        typeof r.meta?.generationSeed === 'number' && Number.isFinite(r.meta.generationSeed)
+          ? r.meta.generationSeed >>> 0
+          : null,
       version: Math.floor(num(r.meta?.version, SCHEMA_VERSION))
     }
   };

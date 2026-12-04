@@ -107,6 +107,15 @@ interface Ctx {
   breaksAfter: Set<number>;
   hardRelations: Relation[];
   allRelations: Relation[];
+  /** Total weekly sessions per teacher (sum of periodsPerWeek). P1-6. */
+  teacherTotalLessons: Map<ID, number>;
+  /**
+   * MRV cache (P1-6): candidate count of each block on the empty grid,
+   * computed once per generation in generateTimetable. Absent outside
+   * generation (e.g. optimize/repair), where difficulty falls back to the
+   * static terms only.
+   */
+  mrvCounts?: Map<string, number>;
 }
 
 function makeCtx(project: Project): Ctx {
@@ -114,6 +123,13 @@ function makeCtx(project: Project): Ctx {
   const activeDays = [...project.settings.activeDays].filter(
     (d) => d >= 0 && d < 7
   );
+  const teacherTotalLessons = new Map<ID, number>();
+  for (const lesson of project.lessons) {
+    const n = Math.max(0, Math.floor(lesson.periodsPerWeek));
+    if (n > 0) {
+      teacherTotalLessons.set(lesson.teacherId, (teacherTotalLessons.get(lesson.teacherId) ?? 0) + n);
+    }
+  }
   return {
     project,
     subjects: new Map(project.subjects.map((s) => [s.id, s])),
@@ -125,7 +141,8 @@ function makeCtx(project: Project): Ctx {
     periods,
     breaksAfter: new Set(project.settings.breaksAfter),
     hardRelations: project.relations.filter((r) => r.enabled && r.hard),
-    allRelations: project.relations.filter((r) => r.enabled)
+    allRelations: project.relations.filter((r) => r.enabled),
+    teacherTotalLessons
   };
 }
 
@@ -612,6 +629,13 @@ function sessionDifficulty(s: SessionDef, ctx: Ctx): number {
   if (teacher?.constraints.maxDays != null) d += 12;
   if (teacher?.constraints.avoidFirst || teacher?.constraints.avoidLast) d += 6;
   d += (subject?.maxPerDay ?? 2) <= 1 ? 10 : 0;
+  // P1-6 — true most-constrained-first: a teacher's total weekly load
+  // (a 25-session teacher is far more constrained than a 4-session one),
+  // plus an MRV term — the fewer feasible slots a block has on the empty
+  // grid, the harder it is to place, so it goes first.
+  d += (ctx.teacherTotalLessons.get(s.teacherId) ?? 0) * 2;
+  const mrv = ctx.mrvCounts?.get(blockKey(s));
+  if (mrv != null) d += Math.max(0, 40 - mrv);
   return d;
 }
 
@@ -623,6 +647,15 @@ export function generateTimetable(
   const ctx = makeCtx(project);
   const allSessions = expandSessions(project);
   const blocks = sessionsByBlock(project);
+  // P1-6 — precompute each block's candidate count on the empty grid once
+  // (MRV) so sessionDifficulty can rank the scarcest blocks first. A fixed
+  // dummy RNG is used so counting never perturbs the attempt stream.
+  const mrvCounts = new Map<string, number>();
+  const mrvRnd = mulberry32(987654321);
+  for (const [key, sessions] of blocks) {
+    mrvCounts.set(key, candidatesForBlock(ctx, [], sessions, mrvRnd).length);
+  }
+  ctx.mrvCounts = mrvCounts;
   const respectLocks = options.respectLocks !== false;
   const fixed = respectLocks ? project.placements.filter((p) => p.locked) : [];
   const lockedKeys = new Set(fixed.map((p) => p.key));
@@ -635,6 +668,9 @@ export function generateTimetable(
   // ones the better-balanced one does.
   const bestPartial = { placements: [...fixed], count: 0, score: Number.POSITIVE_INFINITY };
   let best: GenerationResult | null = null;
+  // P1-9 — consecutive attempts without improving the best result. The
+  // loop runs to maxAttempts unless this reaches the patience limit.
+  let staleAttempts = 0;
 
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     const placements = fixed.map((p) => ({ ...p }));
@@ -649,13 +685,22 @@ export function generateTimetable(
       return a[0].localeCompare(b[0]);
     });
     if (attempt > 0) {
-      // Shuffle within the same difficulty band to escape local minima.
-      for (let i = 0; i < openBlocks.length; i += 1) {
-        if (rnd() < 0.55) {
-          const j = Math.floor(rnd() * openBlocks.length);
-          const tmp = openBlocks[i];
-          openBlocks[i] = openBlocks[j];
-          openBlocks[j] = tmp;
+      // P2-12 — Fisher–Yates shuffle inside each equal-difficulty group:
+      // blocks of different difficulty keep their most-constrained-first
+      // order, while ties are broken differently on every attempt. (The
+      // old code swapped each element with a random one with probability
+      // 0.55 — a biased, non-uniform shuffle across all bands.)
+      const difficultyAt = (index: number) => sessionDifficulty(openBlocks[index][1][0], ctx);
+      let groupStart = 0;
+      for (let i = 1; i <= openBlocks.length; i += 1) {
+        if (i === openBlocks.length || difficultyAt(i) !== difficultyAt(groupStart)) {
+          for (let j = i - 1; j > groupStart; j -= 1) {
+            const k = groupStart + Math.floor(rnd() * (j - groupStart + 1));
+            const tmp = openBlocks[j];
+            openBlocks[j] = openBlocks[k];
+            openBlocks[k] = tmp;
+          }
+          groupStart = i;
         }
       }
     }
@@ -690,7 +735,13 @@ export function generateTimetable(
         bestPartial.score = partialScore;
       }
     }
-    if (failed) continue;
+    if (failed) {
+      // A failed attempt never improves the best result; count it toward
+      // the patience limit (P1-9) instead of looping forever on dead ends.
+      staleAttempts += 1;
+      if (staleAttempts >= 10) break;
+      continue;
+    }
 
     const optimized = optimizePlacements(project, placements, {
       iterations: options.optimizeIterations ?? 900,
@@ -707,10 +758,19 @@ export function generateTimetable(
       milliseconds: Date.now() - started,
       success: unplaced.length === 0
     };
-    if (!best || score < best.score || (best.unplaced.length > 0 && unplaced.length === 0)) {
+    // P1-9 — keep searching until maxAttempts, or stop after 10
+    // consecutive attempts without improvement in the best result. (The
+    // old code stopped after two successful attempts, so best-of-N never
+    // really happened and the score stopped improving after the first win.)
+    const improved =
+      !best || score < best.score || (best.unplaced.length > 0 && unplaced.length === 0);
+    if (improved) {
       best = result;
+      staleAttempts = 0;
+    } else {
+      staleAttempts += 1;
+      if (staleAttempts >= 10) break;
     }
-    if (best.success && best.attempts >= 2) break;
   }
 
   if (best) {
@@ -751,6 +811,15 @@ export interface OptimizeOptions {
   iterations?: number;
   timeLimitMs?: number;
   seed?: number;
+  /**
+   * Initial annealing temperature. When omitted it is calibrated from the
+   * score deltas of the first 50 iterations (P1-7): T0 = 0.75 × median
+   * |Δscore|, clamped to 5–30. (Measured on the demo grid: 3 × median
+   * ≈ 54–63 accepts ~70–80% of uphill moves and random-walks away from
+   * good basins, while ~0.5–0.75 × median ≈ 10–15 escapes shallow minima
+   * without losing the descent.)
+   */
+  initialTemperature?: number;
 }
 
 export function optimizePlacements(
@@ -767,36 +836,115 @@ export function optimizePlacements(
   let score = computeSoftScore(project, placements);
   const activeDays = ctx.activeDays;
 
+  // P1-7 — annealing recalibrated to the score scale. The old schedule
+  // (T = 2.35 → 0.15) accepted an uphill move of 10 points with ~1%
+  // probability, so the "annealer" was greedy hill-climbing in disguise.
+  // T0 is calibrated from the first 50 trial deltas (0.75 × median |Δ|,
+  // clamped to 5–30; default 15), cooling is geometric (×0.995), and the
+  // temperature reheats to T0 × 0.5 after 300 iterations without
+  // improvement so the search can escape local minima. The best state seen
+  // is tracked and returned (never worse than the input) — with reheating
+  // the final state may be mid-wander, so returning it would sometimes
+  // make the timetable worse. A greedy quench at the end polishes the
+  // best state seen, so the annealer never hands back a half-wandered one.
+  let t0 = options.initialTemperature ?? 15;
+  let tempBase = t0;
+  let tempBaseIter = 0;
+  let calibrated = options.initialTemperature != null;
+  const deltaSamples: number[] = [];
+  let bestScore = score;
+  let bestPlacements = placements;
+  let sinceImprovement = 0;
+
   for (let iter = 0; iter < iterations; iter += 1) {
     if ((iter & 15) === 0 && Date.now() > deadline) break;
-    const movable = placements.filter((p) => !p.locked);
-    if (!movable.length) break;
-    const chosen = movable[Math.floor(rnd() * movable.length)];
-    const key = `${chosen.lessonId}::${chosen.block}`;
-    const blockSessions = blocks.get(key);
-    if (!blockSessions) continue;
-    const first = blockSessions[0];
-    const lesson = ctx.lessons.get(first.lessonId);
-    if (!lesson) continue;
-    const cls = ctx.classes.get(lesson.classId);
-    if (!cls) continue;
-    const remaining = placements.filter((p) => !blockSessions.some((s) => s.key === p.key));
-    const candidates = candidatesForBlock(ctx, remaining, blockSessions, rnd);
-    if (!candidates.length) continue;
-    const candidate =
-      candidates[Math.floor(rnd() * Math.min(candidates.length, 8))] ??
-      candidates[0];
-    const trial = [...remaining, ...placementsForBlock(blockSessions, candidate.day, candidate.period, candidate.roomId)];
-    const trialScore = computeSoftScore(project, trial);
-    const temperature = 2.2 * (1 - iter / Math.max(1, iterations)) + 0.15;
-    const accept = trialScore <= score || rnd() < Math.exp((score - trialScore) / temperature);
+    const found = randomTrial(ctx, blocks, placements, rnd);
+    if (!found) continue;
+    const { trial, trialScore } = found;
+    const delta = trialScore - score;
+    if (!calibrated && delta !== 0) deltaSamples.push(Math.abs(delta));
+    if (!calibrated && iter >= 49) {
+      if (deltaSamples.length >= 10) {
+        const sorted = [...deltaSamples].sort((a, b) => a - b);
+        const mid = Math.floor(sorted.length / 2);
+        const median =
+          sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        t0 = Math.min(30, Math.max(5, 0.75 * median));
+      }
+      tempBase = t0;
+      tempBaseIter = iter;
+      calibrated = true;
+    }
+    const temperature = Math.max(0.05, tempBase * Math.pow(0.995, iter - tempBaseIter));
+    const accept = delta <= 0 || rnd() < Math.exp(-delta / temperature);
     if (accept) {
       placements = trial;
       score = trialScore;
+      if (score < bestScore) {
+        bestScore = score;
+        bestPlacements = placements;
+        sinceImprovement = 0;
+      } else {
+        sinceImprovement += 1;
+      }
+    } else {
+      sinceImprovement += 1;
+    }
+    if (sinceImprovement >= 300) {
+      // Reheat: half the initial temperature, cooling restarts from here.
+      tempBase = t0 * 0.5;
+      tempBaseIter = iter + 1;
+      sinceImprovement = 0;
     }
   }
 
-  return placements.sort((a, b) => a.lessonId.localeCompare(b.lessonId) || a.period - b.period);
+  // Greedy quench: polish the best state seen with improving moves only.
+  // The anneal explores; the quench makes sure the returned timetable is
+  // locally optimal, never a mid-wander state.
+  const quenchIterations = Math.min(1000, Math.max(200, Math.floor(iterations / 8)));
+  for (let q = 0; q < quenchIterations; q += 1) {
+    if (Date.now() > deadline) break;
+    const found = randomTrial(ctx, blocks, bestPlacements, rnd);
+    if (!found) continue;
+    if (found.trialScore < bestScore) {
+      bestPlacements = found.trial;
+      bestScore = found.trialScore;
+    }
+  }
+
+  return bestPlacements.sort((a, b) => a.lessonId.localeCompare(b.lessonId) || a.period - b.period);
+}
+
+/**
+ * One random single-block move: pick a random unlocked block, remove it,
+ * and re-place it at a random slot among its cheapest candidates.
+ * Returns the trial placements and their soft score, or null when the
+ * block cannot move anywhere.
+ */
+function randomTrial(
+  ctx: Ctx,
+  blocks: Map<string, SessionDef[]>,
+  placements: Placement[],
+  rnd: () => number
+): { trial: Placement[]; trialScore: number } | null {
+  const movable = placements.filter((p) => !p.locked);
+  if (!movable.length) return null;
+  const chosen = movable[Math.floor(rnd() * movable.length)];
+  const key = `${chosen.lessonId}::${chosen.block}`;
+  const blockSessions = blocks.get(key);
+  if (!blockSessions) return null;
+  const first = blockSessions[0];
+  const lesson = ctx.lessons.get(first.lessonId);
+  if (!lesson) return null;
+  const cls = ctx.classes.get(lesson.classId);
+  if (!cls) return null;
+  const remaining = placements.filter((p) => !blockSessions.some((s) => s.key === p.key));
+  const candidates = candidatesForBlock(ctx, remaining, blockSessions, rnd);
+  if (!candidates.length) return null;
+  const candidate =
+    candidates[Math.floor(rnd() * Math.min(candidates.length, 8))] ?? candidates[0];
+  const trial = [...remaining, ...placementsForBlock(blockSessions, candidate.day, candidate.period, candidate.roomId)];
+  return { trial, trialScore: computeSoftScore(ctx.project, trial) };
 }
 
 /* ------------------------------------------------------------------ */
