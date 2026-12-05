@@ -74,7 +74,7 @@ export function PrintPages({
 }
 
 /* ------------------------------------------------------------------ */
-/* PrintPreviewModal — aSc-style print dialog: report -> filter ->     */
+/* PrintPreviewModal — reference-style print dialog: report -> filter -> */
 /* setup (orientation / size) -> report properties (fit / hide-empty)  */
 /* -> live preview of the paginated sheets.                             */
 /* ------------------------------------------------------------------ */

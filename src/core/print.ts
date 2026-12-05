@@ -8,7 +8,7 @@ import type { ID, Lesson, Placement, Project } from './types';
 /* document, the preview modal renders it on screen, and the           */
 /* print-only container renders it for window.print().                 */
 /*                                                                      */
-/* The target menu and the dialogs follow the aSc Timetables 2021       */
+/* The target menu and the dialogs follow the reference                  */
 /* print flow ("مطابقة الطباعة" / "إعداد الطباعة" / "خصائص التقرير" /  */
 /* "فرز"): report kind -> filter (entities / days / periods) -> setup  */
 /* (orientation / size mode) -> report properties (fit / hide-empty).  */
@@ -129,7 +129,7 @@ export interface PrintSheet {
 
 export interface PrintTarget {
   id: PrintTargetId;
-  /** Menu label (aSc wording where it applies). */
+  /** Menu label (reference wording where it applies). */
   label: string;
   /** Short count note, e.g. "15 جدولًا" or "5 صفحات — يوم لكل صفحة". */
   hint: string;
@@ -425,7 +425,7 @@ export function buildMasterSheets(
 }
 
 /* ------------------------------------------------------------------ */
-/* Target menu (aSc "مطابقة الطباعة" model)                            */
+/* Target menu (reference "مطابقة الطباعة" model)                       */
 /* ------------------------------------------------------------------ */
 
 export function getPrintTargets(
