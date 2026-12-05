@@ -253,6 +253,91 @@
   font-size: 6.5px;
 }
 
+/* Several timetables on one page: lay them out in a grid (2×2 for the
+   4-per-page preset). Applies on screen and on paper. */
+.print-page.is-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.print-page.is-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+/* Transposed individual tables (print only): days as rows, periods as
+   columns, with a break column after the break periods. */
+.print-sheet th.day {
+  width: 64px;
+  background: #f7faf6;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.print-sheet th.break-col,
+.print-sheet td.break-col {
+  width: 26px;
+  background: #fdf7ec;
+  color: #b45309;
+  text-align: center;
+  font-size: 9px;
+}
+
+.print-sheet.is-compact-2 th.time {
+  width: 52px;
+}
+
+.print-sheet.is-compact-4 th.time {
+  width: 44px;
+}
+
+.print-sheet.is-compact-4 th.day {
+  width: 48px;
+}
+
+/* Wide master tables (all days on one sheet): smaller print so the
+   day-group columns fit one landscape page. Wall boards keep the large
+   layout — is-large is not overridden by is-wide. */
+.print-sheet.is-wide th.entity {
+  width: 92px;
+  font-size: 10px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.print-sheet.is-wide th.time {
+  width: auto;
+}
+
+.print-sheet.is-wide:not(.is-large) table {
+  font-size: 8px;
+}
+
+.print-sheet.is-wide:not(.is-large) thead th {
+  font-size: 8px;
+  padding: 4px 2px;
+}
+
+.print-sheet.is-wide:not(.is-large) th,
+.print-sheet.is-wide:not(.is-large) td {
+  padding: 2px;
+}
+
+.print-sheet.is-wide:not(.is-large) td {
+  height: 32px;
+}
+
+.print-sheet.is-wide:not(.is-large) .chip strong {
+  font-size: 8px;
+}
+
+.print-sheet.is-wide:not(.is-large) .chip span,
+.print-sheet.is-wide:not(.is-large) .chip small {
+  font-size: 6.5px;
+}
+
 /* ------------------------------------------------------------------ */
 /* Print preview dialog                                                */
 /* ------------------------------------------------------------------ */

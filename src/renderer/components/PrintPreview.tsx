@@ -4,6 +4,7 @@ import { WEEK_DAYS } from '@core/types';
 import {
   chunkIntoPages,
   getPrintTargets,
+  orientationForTarget,
   resolveFit,
   resolvePerPage
 } from '@core/print';
@@ -26,6 +27,7 @@ import { latn } from '../lib/format';
 export function PrintPages({
   sheets,
   perPage,
+  columns = 1,
   fitWidth = false,
   fitHeight = false,
   showLabels = false,
@@ -33,6 +35,8 @@ export function PrintPages({
 }: {
   sheets: PrintSheet[];
   perPage: number;
+  /** Sheets side by side per page (the "across" count of the size mode). */
+  columns?: number;
   fitWidth?: boolean;
   fitHeight?: boolean;
   showLabels?: boolean;
@@ -42,7 +46,17 @@ export function PrintPages({
   return (
     <>
       {pages.map((page, pageIndex) => (
-        <div className="print-page" key={pageIndex}>
+        <div
+          className={[
+            'print-page',
+            columns === 2 ? 'is-grid-2' : '',
+            columns === 3 ? 'is-grid-3' : '',
+            columns > 3 ? 'is-grid-3' : ''
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          key={pageIndex}
+        >
           {showLabels ? (
             <div className="preview-page-label">
               الصفحة {latn(pageIndex + 1)} من {latn(pages.length)} — {latn(page.length)}{' '}
@@ -56,6 +70,7 @@ export function PrintPages({
               className={[
                 'print-sheet',
                 sheet.large ? 'is-large' : '',
+                sheet.wide ? 'is-wide' : '',
                 perPage === 2 ? 'is-compact-2' : '',
                 perPage === 4 ? 'is-compact-4' : '',
                 perPage > 4 ? 'is-compact-4' : '',
@@ -104,7 +119,9 @@ export function PrintPreviewModal({
     [project, current.view, current.id]
   );
   const [targetId, setTargetId] = useState<PrintTargetId>('current');
-  const [orientation, setOrientation] = useState<PrintOrientation>('landscape');
+  // Default orientation follows the report layout (individuals portrait,
+  // wide masters landscape) so @page matches the paper.
+  const [orientation, setOrientation] = useState<PrintOrientation>('portrait');
   const [sizeMode, setSizeMode] = useState<PrintSizeMode>('normal');
   const [across, setAcross] = useState(1);
   const [down, setDown] = useState(1);
@@ -119,6 +136,7 @@ export function PrintPreviewModal({
   const [periodTo, setPeriodTo] = useState(Math.max(0, periodCount - 1));
 
   const target = targets.find((t) => t.id === targetId) ?? targets[0];
+  const recommendedOrientation = target ? orientationForTarget(target.id) : 'portrait';
   const fitForced = sizeMode === 'one-per-page';
   const effectiveFit = fitForced ? { fitWidth: true, fitHeight: true } : { fitWidth, fitHeight };
 
@@ -218,7 +236,9 @@ export function PrintPreviewModal({
           <Select
             value={target?.id ?? ''}
             onChange={(event) => {
-              setTargetId(event.target.value as PrintTargetId);
+              const next = event.target.value as PrintTargetId;
+              setTargetId(next);
+              setOrientation(orientationForTarget(next));
               setSelectedIds(null);
             }}
             aria-label="اختيار التقرير"
@@ -296,6 +316,11 @@ export function PrintPreviewModal({
             >
               عمودي
             </button>
+          </div>
+          <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
+            المناسب لهذا التقرير:{' '}
+            {recommendedOrientation === 'portrait' ? 'عمودي' : 'أفقي'} — طابق نفس الاتجاه في
+            حوار طباعة النظام وإلا ظهرت الصفحات مائلة
           </div>
         </Field>
         <Field label="حجم الجدول" className="span-2">
@@ -459,6 +484,7 @@ export function PrintPreviewModal({
           <PrintPages
             sheets={sheets}
             perPage={perPage}
+            columns={perPage > 1 ? across : 1}
             fitWidth={effectiveFit.fitWidth}
             fitHeight={effectiveFit.fitHeight}
             showLabels
@@ -505,6 +531,7 @@ export function PrintJobSheets({
       <PrintPages
         sheets={sheets}
         perPage={perPage}
+        columns={perPage > 1 ? job.across : 1}
         fitWidth={fit.fitWidth}
         fitHeight={fit.fitHeight}
       />

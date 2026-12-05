@@ -3,15 +3,20 @@ import type { ID, Lesson, Placement, Project } from './types';
 
 /* ------------------------------------------------------------------ */
 /* Print — shared builders for the HTML export, the print preview and  */
-/* the printed sheets. One rendering, three consumers: the export      */
-/* builder in Timetable.tsx wraps the same fragment in a standalone    */
-/* document, the preview modal renders it on screen, and the           */
-/* print-only container renders it for window.print().                 */
+/* the printed sheets. One rendering per consumer: the export builder  */
+/* in Timetable.tsx wraps the export fragment in a standalone          */
+/* document, the preview modal renders the print sheets on screen, and */
+/* the print-only container renders them for window.print().           */
 /*                                                                      */
-/* The target menu and the dialogs follow the reference                  */
-/* print flow ("مطابقة الطباعة" / "إعداد الطباعة" / "خصائص التقرير" /  */
-/* "فرز"): report kind -> filter (entities / days / periods) -> setup  */
-/* (orientation / size mode) -> report properties (fit / hide-empty).  */
+/* Layout rule (print only): individual timetables render periods as   */
+/* columns and days as rows (the transpose of the export table, which  */
+/* keeps days as columns); master timetables render one wide sheet     */
+/* with days as column groups — periods underneath each day — and      */
+/* entities as rows. The target menu and the dialogs follow the        */
+/* reference print flow ("مطابقة الطباعة" / "إعداد الطباعة" / "خصائص   */
+/* التقرير" / "فرز"): report kind -> filter (entities / days /         */
+/* periods) -> setup (orientation / size mode) -> report properties    */
+/* (fit / hide-empty).                                                 */
 /* ------------------------------------------------------------------ */
 
 export function escapeHtml(value: string): string {
@@ -26,10 +31,12 @@ function latn(n: number): string {
   return new Intl.NumberFormat('ar-SA-u-nu-latn').format(n);
 }
 
-/** Kinds of one-entity timetable (days as columns, periods as rows). */
+/** Kinds of one-entity timetable. The HTML export renders days as columns
+ * and periods as rows; the print sheets transpose it (periods as columns,
+ * days as rows). */
 export type IndividualKind = 'class' | 'teacher' | 'room' | 'subject';
 
-/** Kinds of multi-entity timetable (entities as columns, one table per day). */
+/** Kinds of multi-entity timetable (entities as rows, one wide table). */
 export type MasterKind = 'master-classes' | 'master-teachers' | 'rooms-summary';
 
 export type PrintTargetId =
@@ -94,7 +101,7 @@ export function defaultPrintScope(project: Project): PrintScope {
 export function defaultPrintJob(project: Project, targetId: PrintTargetId): PrintJobSettings {
   return {
     targetId,
-    orientation: 'landscape',
+    orientation: orientationForTarget(targetId),
     sizeMode: 'normal',
     across: 1,
     down: 1,
@@ -103,6 +110,27 @@ export function defaultPrintJob(project: Project, targetId: PrintTargetId): Prin
     scope: defaultPrintScope(project),
     selectedIds: null
   };
+}
+
+/**
+ * Page orientation a report is designed for: individual timetables are
+ * portrait-friendly (periods as columns, days as rows), while the wide
+ * master tables need landscape. The preview and the print job default to
+ * this so @page matches the layout. The system print dialog has its own
+ * orientation setting that cannot be forced from here — the preview
+ * dialog tells the user to match it (see PrintPreviewModal).
+ */
+export function orientationForTarget(targetId: PrintTargetId): PrintOrientation {
+  switch (targetId) {
+    case 'master-classes':
+    case 'master-teachers':
+    case 'rooms-summary':
+    case 'wall-classes':
+    case 'wall-teachers':
+      return 'landscape';
+    default:
+      return 'portrait';
+  }
 }
 
 /** Timetables per printed page for a job + target (1 for locked targets). */
@@ -119,19 +147,21 @@ export function resolveFit(job: PrintJobSettings): { fitWidth: boolean; fitHeigh
 }
 
 export interface PrintSheet {
-  /** Sheet title (entity name, or "master label — day"). */
+  /** Sheet title (entity name, or the master label). */
   title: string;
   /** Header + table + footer fragment (same markup the HTML export uses). */
   html: string;
   /** Wall-board sheets render with the large layout. */
   large: boolean;
+  /** Wide master sheets (all days in one table) render with small print. */
+  wide?: boolean;
 }
 
 export interface PrintTarget {
   id: PrintTargetId;
   /** Menu label (reference wording where it applies). */
   label: string;
-  /** Short count note, e.g. "15 جدولًا" or "5 صفحات — يوم لكل صفحة". */
+  /** Short count note, e.g. "15 جدولًا" or "صفحة واحدة — كل الأيام". */
   hint: string;
   /** Number of sheets this target produces (before scope filtering). */
   sheetCount: number;
@@ -298,15 +328,74 @@ function individualTableHtml(
 }
 
 /**
+ * One-entity grid for PRINT ONLY: the transpose of the export table —
+ * periods as columns, days as rows. A «فسحة» column follows every period
+ * listed in settings.breaksAfter (the same positions as the export's
+ * break rows). `hideEmptyColumns` drops empty period columns,
+ * `hideEmptyRows` drops empty day rows.
+ */
+function individualPrintTableHtml(
+  project: Project,
+  scope: PrintScope,
+  chipAt: (day: number, period: number) => string
+): string {
+  const periodCount = project.settings.periods.length;
+  const from = Math.max(0, scope.periodFrom);
+  const to = Math.min(periodCount - 1, scope.periodTo);
+  const breaks = project.settings.breaksAfter.filter((p) => p >= from && p <= to);
+  let days = scope.days.filter((d) => project.settings.activeDays.includes(d));
+  if (scope.hideEmptyRows) {
+    days = days.filter((day) => {
+      for (let period = from; period <= to; period += 1) {
+        if (chipAt(day, period)) return true;
+      }
+      return false;
+    });
+  }
+  const periods: number[] = [];
+  for (let period = from; period <= to; period += 1) {
+    if (scope.hideEmptyColumns && !days.some((day) => chipAt(day, period))) continue;
+    periods.push(period);
+  }
+  const headCells = periods
+    .map((period) => {
+      const time = project.settings.periods[period];
+      const th = `<th class="time"><b>${latn(period + 1)}</b><span>${time?.start ?? ''}<br/>${time?.end ?? ''}</span></th>`;
+      return breaks.includes(period) ? `${th}<th class="break-col">فسحة</th>` : th;
+    })
+    .join('');
+  const rows = days
+    .map((day) => {
+      const cells = periods
+        .map((period) => {
+          const inner = chipAt(day, period);
+          const td = `<td>${inner || '<span class="empty">—</span>'}</td>`;
+          return breaks.includes(period) ? `${td}<td class="break-col"></td>` : td;
+        })
+        .join('');
+      return `<tr><th class="day">${WEEK_DAYS[day]}</th>${cells}</tr>`;
+    })
+    .join('');
+  return `<table><thead><tr><th class="day">اليوم</th>${headCells}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/**
  * Builds one individual timetable sheet (single class / teacher / room /
  * subject). Returns null when the entity does not exist, or when it has no
  * placements inside the scope (empty sheets are skipped in bulk prints).
+ * `tableBuilder` picks the layout: the export table (days as columns) or
+ * the print table (periods as columns, days as rows).
  */
-export function buildIndividualSheet(
+function buildIndividualSheetWith(
   project: Project,
   kind: IndividualKind,
   entityId: ID,
-  scope: PrintScope
+  scope: PrintScope,
+  tableBuilder: (
+    project: Project,
+    scope: PrintScope,
+    chipAt: (day: number, period: number) => string
+  ) => string
 ): PrintSheet | null {
   const look = lookupsOf(project);
   const title =
@@ -330,7 +419,7 @@ export function buildIndividualSheet(
   });
   if (!placements.length) return null;
   const bySlot = placementsBySlot(placements);
-  const table = individualTableHtml(project, scope, (day, period) =>
+  const table = tableBuilder(project, scope, (day, period) =>
     (bySlot.get(`${day}-${period}`) ?? [])
       .map((p) => chipForPlacement(look, p, kind))
       .join('')
@@ -339,8 +428,40 @@ export function buildIndividualSheet(
 }
 
 /**
- * Builds the master / summary sheets: one table per day in the scope,
- * entities as columns, periods as rows. `large` marks wall-board sheets.
+ * Builds one individual timetable sheet in the EXPORT layout (days as
+ * columns, periods as rows). Used by the HTML export in Timetable.tsx —
+ * its output must not change.
+ */
+export function buildIndividualSheet(
+  project: Project,
+  kind: IndividualKind,
+  entityId: ID,
+  scope: PrintScope
+): PrintSheet | null {
+  return buildIndividualSheetWith(project, kind, entityId, scope, individualTableHtml);
+}
+
+/**
+ * Builds one individual timetable sheet for PRINT (transposed layout:
+ * periods as columns, days as rows, «فسحة» column after the break
+ * periods). Used by the print targets; the export keeps the layout above.
+ */
+export function buildIndividualPrintSheet(
+  project: Project,
+  kind: IndividualKind,
+  entityId: ID,
+  scope: PrintScope
+): PrintSheet | null {
+  return buildIndividualSheetWith(project, kind, entityId, scope, individualPrintTableHtml);
+}
+
+/**
+ * Builds the master / summary sheets: ONE wide sheet with all days —
+ * days as column groups (period numbers underneath each day), entities
+ * as rows. `large` marks wall-board sheets. `hideEmptyColumns` drops
+ * (day, period) columns with no chips; `hideEmptyRows` drops entities
+ * with no chips at all in the scope. A day group disappears when it
+ * has no visible period columns left.
  */
 export function buildMasterSheets(
   project: Project,
@@ -349,6 +470,8 @@ export function buildMasterSheets(
   scope: PrintScope
 ): PrintSheet[] {
   const look = lookupsOf(project);
+  const entityLabel =
+    kind === 'master-classes' ? 'الشعبة' : kind === 'master-teachers' ? 'المعلم' : 'القاعة';
   const columns =
     kind === 'master-classes'
       ? project.classes.map((c) => ({ id: c.id, name: c.name }))
@@ -364,64 +487,70 @@ export function buildMasterSheets(
   const periodCount = project.settings.periods.length;
   const from = Math.max(0, scope.periodFrom);
   const to = Math.min(periodCount - 1, scope.periodTo);
-  return scope.days
-    .filter((day) => project.settings.activeDays.includes(day))
+  const days = scope.days.filter((day) => project.settings.activeDays.includes(day));
+  const chipAt = (columnId: ID, day: number, period: number): string =>
+    project.placements
+      .filter((p) => {
+        if (p.day !== day || p.period !== period) return false;
+        const lesson = look.lessons.get(p.lessonId);
+        if (!lesson) return false;
+        if (kind === 'master-classes') return lesson.classId === columnId;
+        if (kind === 'master-teachers') return lesson.teacherId === columnId;
+        return p.roomId === columnId;
+      })
+      .map((p) => chipForPlacement(look, p, kind))
+      .join('');
+  let visibleColumns = columns;
+  if (scope.hideEmptyRows) {
+    visibleColumns = columns.filter((column) =>
+      days.some((day) => {
+        for (let period = from; period <= to; period += 1) {
+          if (chipAt(column.id, day, period)) return true;
+        }
+        return false;
+      })
+    );
+  }
+  const dayGroups = days
     .map((day) => {
-      let visibleColumns = columns;
-      if (scope.hideEmptyColumns) {
-        visibleColumns = columns.filter((column) =>
-          project.placements.some((p) => {
-            if (p.day !== day || p.period < from || p.period > to) return false;
-            const lesson = look.lessons.get(p.lessonId);
-            if (!lesson) return false;
-            if (kind === 'master-classes') return lesson.classId === column.id;
-            if (kind === 'master-teachers') return lesson.teacherId === column.id;
-            return p.roomId === column.id;
-          })
-        );
-      }
-      const rows: string[] = [];
+      const periods: number[] = [];
       for (let period = from; period <= to; period += 1) {
-        const atSlot = (columnId: ID): Placement[] =>
-          project.placements.filter((p) => {
-            if (p.day !== day || p.period !== period) return false;
-            const lesson = look.lessons.get(p.lessonId);
-            if (!lesson) return false;
-            if (kind === 'master-classes') return lesson.classId === columnId;
-            if (kind === 'master-teachers') return lesson.teacherId === columnId;
-            return p.roomId === columnId;
-          });
-        if (scope.hideEmptyRows && !visibleColumns.some((c) => atSlot(c.id).length)) {
+        if (
+          scope.hideEmptyColumns &&
+          !visibleColumns.some((column) => chipAt(column.id, day, period))
+        ) {
           continue;
         }
-        const time = project.settings.periods[period];
-        const cells = visibleColumns
-          .map((column) => {
-            const inner = atSlot(column.id)
-              .map((p) => chipForPlacement(look, p, kind))
-              .join('');
+        periods.push(period);
+      }
+      return { day, periods };
+    })
+    .filter((group) => group.periods.length > 0);
+  const headTop = `<th rowspan="2" class="entity">${entityLabel}</th>${dayGroups
+    .map((group) => `<th colspan="${group.periods.length}">${WEEK_DAYS[group.day]}</th>`)
+    .join('')}`;
+  const headPeriods = dayGroups
+    .flatMap((group) =>
+      group.periods.map((period) => `<th class="time"><b>${latn(period + 1)}</b></th>`)
+    )
+    .join('');
+  const rows = visibleColumns
+    .map((column) => {
+      const cells = dayGroups
+        .flatMap((group) =>
+          group.periods.map((period) => {
+            const inner = chipAt(column.id, group.day, period);
             return `<td>${inner || '<span class="empty">—</span>'}</td>`;
           })
-          .join('');
-        rows.push(
-          `<tr><th class="time"><b>${latn(period + 1)}</b><span>${time?.start ?? ''}<br/>${time?.end ?? ''}</span></th>${cells}</tr>`
-        );
-        if (project.settings.breaksAfter.includes(period)) {
-          rows.push(
-            `<tr class="break"><td colspan="${visibleColumns.length + 1}">استراحة</td></tr>`
-          );
-        }
-      }
-      const table = `<table><thead><tr><th class="time">الحصة</th>${visibleColumns
-        .map((column) => `<th>${escapeHtml(column.name)}</th>`)
-        .join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
-      const title = `${label} — ${WEEK_DAYS[day]}`;
-      return {
-        title,
-        html: sheetShell(project, WEEK_DAYS[day], table, scope.showSchoolHeader),
-        large
-      };
-    });
+        )
+        .join('');
+      return `<tr><th class="entity">${escapeHtml(column.name)}</th>${cells}</tr>`;
+    })
+    .join('');
+  const table = `<table><thead><tr>${headTop}</tr><tr>${headPeriods}</tr></thead><tbody>${rows}</tbody></table>`;
+  return [
+    { title: label, html: sheetShell(project, label, table, scope.showSchoolHeader), large, wide: true }
+  ];
 }
 
 /* ------------------------------------------------------------------ */
@@ -435,7 +564,7 @@ export function getPrintTargets(
   const targets: PrintTarget[] = [];
   if (current.id) {
     const currentSheet = (scope: PrintScope): PrintSheet | null =>
-      buildIndividualSheet(project, current.view, current.id as ID, scope);
+      buildIndividualPrintSheet(project, current.view, current.id as ID, scope);
     targets.push({
       id: 'current',
       label: 'الجدول المعروض حاليًا',
@@ -468,7 +597,7 @@ export function getPrintTargets(
             ? entities
             : entities.filter((e) => selectedIds.includes(e.id));
         return ids.flatMap((entity) => {
-          const sheet = buildIndividualSheet(project, kind, entity.id, scope);
+          const sheet = buildIndividualPrintSheet(project, kind, entity.id, scope);
           return sheet ? [sheet] : [];
         });
       }
@@ -484,12 +613,11 @@ export function getPrintTargets(
     kind: MasterKind,
     large: boolean
   ): void => {
-    const sheetCount = project.settings.activeDays.length;
     targets.push({
       id,
       label,
-      hint: `${latn(sheetCount)} صفحات — يوم لكل صفحة`,
-      sheetCount,
+      hint: 'صفحة واحدة — كل الأيام',
+      sheetCount: 1,
       perPageLocked: true,
       filterKind: null,
       buildSheets: (scope) => buildMasterSheets(project, kind, large, scope)
