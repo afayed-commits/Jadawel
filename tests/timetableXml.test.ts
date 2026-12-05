@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseAscXml, AscXmlParseError } from '../src/core/ascXml';
+import { parseTimetableXml, TimetableXmlParseError } from '../src/core/timetableXml';
 import { normalizeProject } from '../src/core/project';
 import { analyzeProject } from '../src/core/solver';
 
 const FIXTURE = path.join(__dirname, 'fixtures', 'asc-timetables-demo1.xml');
 const fixture = fs.readFileSync(FIXTURE);
 
-describe('aSc Timetables XML importer', () => {
+describe('Timetable XML importer', () => {
   it('imports the complete exported database', () => {
-    const { project, report } = parseAscXml(fixture, 'asc-timetables-demo1.xml');
+    const { project, report } = parseTimetableXml(fixture, 'asc-timetables-demo1.xml');
 
-    expect(report.format).toBe('aSc Timetables 2012 XML');
-    expect(report.aScVersion).toBe('2021.1.9');
+    expect(report.format).toBe('XML للجداول');
+    expect(report.formatVersion).toBe('2021.1.9');
     expect(report.encoding).toMatch(/1256/);
     expect(report.counts).toEqual({
       periods: 8,
@@ -41,15 +41,15 @@ describe('aSc Timetables XML importer', () => {
     expect(project.classrooms).toHaveLength(34);
     expect(project.classrooms.map((item) => item.name)).toContain('S106');
 
-    // Combined aSc lessons are split per class: 350 aSc lessons -> 397 class lessons.
+    // Combined lessons are split per class: 350 source lessons -> 397 class lessons.
     expect(project.lessons).toHaveLength(397);
     expect(project.placements).toHaveLength(831);
     expect(project.meta.generatedAt).not.toBeNull();
   });
 
   it('keeps the calendar and daily limits faithful to the export', () => {
-    const { project } = parseAscXml(fixture, 'demo.xml');
-    // The aSc demo week is Monday-Friday, so the day masks map to weekdays 1..5.
+    const { project } = parseTimetableXml(fixture, 'demo.xml');
+    // The demo week is Monday-Friday, so the day masks map to weekdays 1..5.
     expect(project.settings.activeDays).toEqual([1, 2, 3, 4, 5]);
     expect(project.settings.periods).toHaveLength(8);
     expect(project.settings.periods[0]).toEqual({ start: '07:10', end: '07:55' });
@@ -59,8 +59,8 @@ describe('aSc Timetables XML importer', () => {
     expect(project.settings.defaultMaxLessonsPerDay).toBe(8);
   });
 
-  it('links joint aSc lessons and reports no false teacher/room conflicts', () => {
-    const { project } = parseAscXml(fixture, 'demo.xml');
+  it('links joint lessons and reports no false teacher/room conflicts', () => {
+    const { project } = parseTimetableXml(fixture, 'demo.xml');
     const jointGroups = new Set(
       project.lessons.map((lesson) => lesson.jointGroupId).filter(Boolean)
     );
@@ -78,7 +78,7 @@ describe('aSc Timetables XML importer', () => {
   });
 
   it('keeps every reference valid and every placement unique', () => {
-    const { project } = parseAscXml(fixture, 'demo.xml');
+    const { project } = parseTimetableXml(fixture, 'demo.xml');
     const classIds = new Set(project.classes.map((item) => item.id));
     const subjectIds = new Set(project.subjects.map((item) => item.id));
     const teacherIds = new Set(project.teachers.map((item) => item.id));
@@ -107,7 +107,7 @@ describe('aSc Timetables XML importer', () => {
   });
 
   it('links teachers to the subjects they teach and classes to their rooms', () => {
-    const { project } = parseAscXml(fixture, 'demo.xml');
+    const { project } = parseTimetableXml(fixture, 'demo.xml');
     const subjectById = new Map(project.subjects.map((item) => [item.id, item]));
     for (const lesson of project.lessons) {
       const teacher = project.teachers.find((item) => item.id === lesson.teacherId);
@@ -122,7 +122,7 @@ describe('aSc Timetables XML importer', () => {
   });
 
   it('survives project normalization without losing imported data', () => {
-    const { project } = parseAscXml(fixture, 'demo.xml');
+    const { project } = parseTimetableXml(fixture, 'demo.xml');
     const normalized = normalizeProject(project);
     expect(normalized.subjects).toHaveLength(project.subjects.length);
     expect(normalized.teachers).toHaveLength(project.teachers.length);
@@ -138,25 +138,25 @@ describe('aSc Timetables XML importer', () => {
     const utf8 = new TextEncoder().encode(
       text.replace('encoding="windows-1256"', 'encoding="utf-8"')
     );
-    const { project, report } = parseAscXml(utf8, 'demo-utf8.xml');
+    const { project, report } = parseTimetableXml(utf8, 'demo-utf8.xml');
     expect(report.encoding).toBe('UTF-8');
     expect(project.classes).toHaveLength(27);
     expect(project.subjects.map((item) => item.name)).toContain('Spanish language');
     expect(report.counts.placements).toBe(831);
   });
 
-  it('rejects a file that is not an aSc XML export with a clear Arabic message', () => {
+  it('rejects a file that is not a timetable XML export with a clear Arabic message', () => {
     const xml = new TextEncoder().encode('<?xml version="1.0"?><root><item id="1"/></root>');
-    expect(() => parseAscXml(xml, 'other.xml')).toThrow(AscXmlParseError);
+    expect(() => parseTimetableXml(xml, 'other.xml')).toThrow(TimetableXmlParseError);
     try {
-      parseAscXml(xml, 'other.xml');
+      parseTimetableXml(xml, 'other.xml');
     } catch (error) {
-      expect((error as AscXmlParseError).code).toBe('ascxml-root');
-      expect((error as Error).message).toMatch(/aSc Timetables XML/);
+      expect((error as TimetableXmlParseError).code).toBe('xml-root');
+      expect((error as Error).message).toMatch(/ملف XML صالحاً لبيانات الجداول/);
     }
   });
 
   it('rejects an empty buffer', () => {
-    expect(() => parseAscXml(new Uint8Array([1, 2, 3]), 'empty.xml')).toThrow(/فارغ/);
+    expect(() => parseTimetableXml(new Uint8Array([1, 2, 3]), 'empty.xml')).toThrow(/فارغ/);
   });
 });

@@ -124,7 +124,7 @@ export interface Lesson {
   locked: boolean;
   notes: string;
   /**
-   * Links the per-class lessons created from a single aSc joint lesson.
+   * Links the per-class lessons created from a single joint lesson.
    * Joint lessons share the same day/period and may legitimately share a
    * teacher and a room, so the validator must not flag them as conflicts.
    */

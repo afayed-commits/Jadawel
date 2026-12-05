@@ -24,14 +24,14 @@ export function BackupsPage() {
   const deleteBackup = useAppStore((state) => state.deleteBackup);
   const exportProject = useAppStore((state) => state.exportProject);
   const importProject = useAppStore((state) => state.importProject);
-  const importAscXml = useAppStore((state) => state.importAscXml);
-  const lastAscImportReport = useAppStore((state) => state.lastAscImportReport);
+  const importTimetableXml = useAppStore((state) => state.importTimetableXml);
+  const lastTimetableXmlImportReport = useAppStore((state) => state.lastTimetableXmlImportReport);
   const mutate = useAppStore((state) => state.mutate);
   const toast = useAppStore((state) => state.toast);
 
   const [label, setLabel] = useState('');
   const [confirm, setConfirm] = useState<{
-    kind: 'restore' | 'delete' | 'asc';
+    kind: 'restore' | 'delete' | 'xml';
     fileName: string;
     title: string;
     message: string;
@@ -78,15 +78,15 @@ export function BackupsPage() {
             icon="upload"
             onClick={() =>
               setConfirm({
-                kind: 'asc',
+                kind: 'xml',
                 fileName: '',
-                title: 'استيراد بيانات aSc Timetables XML',
+                title: 'استيراد بيانات XML للجداول',
                 message:
-                  'اختر ملف XML صدّرته aSc عبر: ملفات ← تصدير ← قاعدة بيانات aSc Timetables XML. سيُستورد المشروع الحالي كاملاً (المواد والمعلمين والشعب والقاعات والحصص والتوزيع) بعد أخذ نسخة احتياطية من وضعك الحالي.'
+                  'اختر ملف XML لبيانات الجداول. سيُستورد المشروع الحالي كاملاً (المواد والمعلمين والشعب والقاعات والحصص والتوزيع) بعد أخذ نسخة احتياطية من وضعك الحالي.'
               })
             }
           >
-            استيراد من aSc
+            استيراد ملف XML
           </Button>
           <Button variant="secondary" icon="download" onClick={() => void exportProject()}>تصدير المشروع</Button>
           <Button icon="plus" loading={busy} onClick={() => void create()}>نسخة جديدة</Button>
@@ -242,8 +242,8 @@ export function BackupsPage() {
 
       <Card>
         <SectionHead
-          title="استيراد بيانات aSc Timetables كاملة"
-          subtitle="يقرأ ملف XML الذي يصدّره aSc ويستورد قاعدة البيانات والجدول معاً"
+          title="استيراد بيانات XML للجداول كاملة"
+          subtitle="يقرأ ملف XML لبيانات الجداول ويستورد قاعدة البيانات والجدول معاً"
           icon="upload"
           actions={<Badge tone="info" dot>بيانات كاملة</Badge>}
         />
@@ -252,9 +252,9 @@ export function BackupsPage() {
             <div className="info-banner">
               <Icon name="info" size={15} />
               <span>
-                من aSc Timetables اختر: <strong>ملفات ← تصدير ← قاعدة بيانات aSc Timetables XML</strong>،
+                اختر ملف XML لبيانات الجداول،
                 ثم استورد الملف الناتج هنا. يُستورد الصفوف والمواد والمعلمون والشعب والمجموعات والقاعات
-                والحصص الأسبوعية وتوزيع الجدول، مع ربط الحصص المشتركة كما هي في aSc.
+                والحصص الأسبوعية وتوزيع الجدول، مع ربط الحصص المشتركة كما هي في الملف.
               </span>
             </div>
             <div className="row" style={{ flexWrap: 'wrap' }}>
@@ -263,55 +263,55 @@ export function BackupsPage() {
                 icon="upload"
                 onClick={() =>
                   setConfirm({
-                    kind: 'asc',
+                    kind: 'xml',
                     fileName: '',
-                    title: 'استيراد بيانات aSc Timetables XML',
+                    title: 'استيراد بيانات XML للجداول',
                     message:
-                      'اختر ملف XML صدّرته aSc عبر: ملفات ← تصدير ← قاعدة بيانات aSc Timetables XML. سيُستورد المشروع الحالي كاملاً بعد أخذ نسخة احتياطية من وضعك الحالي.'
+                      'اختر ملف XML لبيانات الجداول. سيُستورد المشروع الحالي كاملاً بعد أخذ نسخة احتياطية من وضعك الحالي.'
                   })
                 }
               >
                 اختيار ملف XML واستيراده
               </Button>
-              <Badge tone="neutral">aSc Timetables 2008 / 2012 XML</Badge>
+              <Badge tone="neutral">XML للجداول</Badge>
             </div>
             <span className="muted small">
-              لا يستورد التطبيق ملفات .roz؛ صيغة XML هي صيغة التصدير الكاملة التي يوفّرها aSc.
+              لا يستورد التطبيق ملفات المشاريع الداخلية؛ صيغة XML هي صيغة التصدير الكاملة.
               الملفات غير الصالحة تُرفض برسالة واضحة دون المساس بمشروعك.
             </span>
           </div>
           <div className="stack">
-            {lastAscImportReport ? (
+            {lastTimetableXmlImportReport ? (
               <>
                 <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
-                  <Badge tone="success">{latn(lastAscImportReport.counts.subjects)} مادة</Badge>
-                  <Badge tone="success">{latn(lastAscImportReport.counts.teachers)} معلماً</Badge>
-                  <Badge tone="success">{latn(lastAscImportReport.counts.classes)} شعبة</Badge>
-                  <Badge tone="success">{latn(lastAscImportReport.counts.classrooms)} قاعة</Badge>
-                  <Badge tone="info">{latn(lastAscImportReport.counts.lessons)} حصة أسبوعية</Badge>
-                  <Badge tone="info">{latn(lastAscImportReport.counts.placements)} توزيعاً</Badge>
-                  {lastAscImportReport.counts.sourceLessons !==
-                  lastAscImportReport.counts.lessons ? (
+                  <Badge tone="success">{latn(lastTimetableXmlImportReport.counts.subjects)} مادة</Badge>
+                  <Badge tone="success">{latn(lastTimetableXmlImportReport.counts.teachers)} معلماً</Badge>
+                  <Badge tone="success">{latn(lastTimetableXmlImportReport.counts.classes)} شعبة</Badge>
+                  <Badge tone="success">{latn(lastTimetableXmlImportReport.counts.classrooms)} قاعة</Badge>
+                  <Badge tone="info">{latn(lastTimetableXmlImportReport.counts.lessons)} حصة أسبوعية</Badge>
+                  <Badge tone="info">{latn(lastTimetableXmlImportReport.counts.placements)} توزيعاً</Badge>
+                  {lastTimetableXmlImportReport.counts.sourceLessons !==
+                  lastTimetableXmlImportReport.counts.lessons ? (
                     <Badge tone="neutral">
-                      {latn(lastAscImportReport.counts.sourceLessons)} سطر حصص في aSc
+                      {latn(lastTimetableXmlImportReport.counts.sourceLessons)} سطر حصص في ملف XML
                     </Badge>
                   ) : null}
-                  {lastAscImportReport.counts.pendingSessions ? (
+                  {lastTimetableXmlImportReport.counts.pendingSessions ? (
                     <Badge tone="warning">
-                      {latn(lastAscImportReport.counts.pendingSessions)} حصة غير موزعة
+                      {latn(lastTimetableXmlImportReport.counts.pendingSessions)} حصة غير موزعة
                     </Badge>
                   ) : null}
                 </div>
                 <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
-                  <Badge tone="neutral">{lastAscImportReport.format}</Badge>
-                  {lastAscImportReport.aScVersion ? (
-                    <Badge tone="neutral">aSc {lastAscImportReport.aScVersion}</Badge>
+                  <Badge tone="neutral">{lastTimetableXmlImportReport.format}</Badge>
+                  {lastTimetableXmlImportReport.formatVersion ? (
+                    <Badge tone="neutral">الإصدار {lastTimetableXmlImportReport.formatVersion}</Badge>
                   ) : null}
-                  <Badge tone="neutral">{lastAscImportReport.encoding}</Badge>
-                  <Badge tone="neutral">{lastAscImportReport.fileName}</Badge>
+                  <Badge tone="neutral">{lastTimetableXmlImportReport.encoding}</Badge>
+                  <Badge tone="neutral">{lastTimetableXmlImportReport.fileName}</Badge>
                 </div>
                 <div className="stack" style={{ gap: 6 }}>
-                  {lastAscImportReport.warnings.map((warning, index) => (
+                  {lastTimetableXmlImportReport.warnings.map((warning, index) => (
                     <span className="muted small" key={`${index}-${warning}`}>
                       <Icon name="info" size={12} /> {warning}
                     </span>
@@ -322,7 +322,7 @@ export function BackupsPage() {
               <div className="info-banner">
                 <Icon name="school" size={15} />
                 <span>
-                  لم يتم استيراد ملف aSc بعد. بعد الاستيراد ستظهر هنا تفاصيل ما تم قراءته والملاحظات المهمة.
+                  لم يتم استيراد ملف XML بعد. بعد الاستيراد ستظهر هنا تفاصيل ما تم قراءته والملاحظات المهمة.
                 </span>
               </div>
             )}
@@ -384,9 +384,9 @@ export function BackupsPage() {
         onConfirm={() => {
           if (!confirm) return;
           if (confirm.kind === 'restore') void doRestore(confirm.fileName);
-          else if (confirm.kind === 'asc') {
+          else if (confirm.kind === 'xml') {
             setConfirm(null);
-            void importAscXml();
+            void importTimetableXml();
           } else void doDelete(confirm.fileName);
         }}
         title={confirm?.title ?? ''}
@@ -394,12 +394,12 @@ export function BackupsPage() {
         confirmLabel={
           confirm?.kind === 'restore'
             ? 'استعادة النسخة'
-            : confirm?.kind === 'asc'
+            : confirm?.kind === 'xml'
               ? 'اختيار الملف واستيراده'
               : 'حذف نهائي'
         }
         danger={confirm?.kind === 'delete'}
-        icon={confirm?.kind === 'restore' ? 'refresh' : confirm?.kind === 'asc' ? 'upload' : 'trash'}
+        icon={confirm?.kind === 'restore' ? 'refresh' : confirm?.kind === 'xml' ? 'upload' : 'trash'}
       />
     </div>
   );

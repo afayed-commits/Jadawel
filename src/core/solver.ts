@@ -1174,7 +1174,7 @@ export function analyzeProject(project: Project): Analysis {
     if (occupiedTeacher.has(tKey)) {
       const other = occupiedTeacher.get(tKey)!;
       const otherLesson = lessonById.get(other.lessonId);
-      // Joint aSc lessons legitimately share a teacher in the same slot.
+      // Joint lessons legitimately share a teacher in the same slot.
       if (!sameJointGroup(l, otherLesson)) {
         issues.push(
           issue('error', 'teacher-collision', `تعارض معلم: ${teacherName(l.teacherId)} لديه حصتان في نفس الوقت (${clsName(l.classId)} و${clsName(otherLesson?.classId ?? '')})`, {

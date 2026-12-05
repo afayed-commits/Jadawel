@@ -3,7 +3,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { ProjectStorage } from './storage';
 import { setupAutoUpdater } from './updater';
-import { parseAscXml } from '../core/ascXml';
+import { parseTimetableXml } from '../core/timetableXml';
 import seedData from './seed.json';
 
 const isDev = !app.isPackaged;
@@ -170,20 +170,20 @@ function registerIpc(): void {
     return { canceled: false, project, filePath: result.filePaths[0] };
   });
 
-  ipcMain.handle('dialog:importAscXml', async () => {
+  ipcMain.handle('dialog:importTimetableXml', async () => {
     if (!mainWindow) return { canceled: true };
     const result = await dialog.showOpenDialog(mainWindow, {
-      title: 'استيراد بيانات aSc Timetables XML',
+      title: 'استيراد بيانات XML للجداول',
       properties: ['openFile'],
       filters: [
-        { name: 'تصدير aSc Timetables XML', extensions: ['xml'] },
+        { name: 'تصدير XML للجداول', extensions: ['xml'] },
         { name: 'كل الملفات', extensions: ['*'] }
       ]
     });
     if (result.canceled || !result.filePaths[0]) return { canceled: true };
     const filePath = result.filePaths[0];
     try {
-      const parsed = parseAscXml(fs.readFileSync(filePath), path.basename(filePath));
+      const parsed = parseTimetableXml(fs.readFileSync(filePath), path.basename(filePath));
       return {
         canceled: false,
         project: parsed.project,

@@ -18,11 +18,9 @@ import {
 } from './defaults';
 
 /**
- * Full-data importer for aSc Timetables XML exports.
+ * Full-data importer for timetable XML exports.
  *
- * aSc Timetables can write its whole database through
- * "Files -> Export -> aSc Timetables XML" (the built-in configuration
- * `asctt2012.xml`). That export is a flat XML document whose tables mirror the
+ * A timetable XML export is a flat XML document whose tables mirror the
  * editor: periods, days, subjects, teachers, buildings, classrooms, grades,
  * classes, groups, students, lessons and cards (placed lessons).
  *
@@ -31,17 +29,17 @@ import {
  * placed card is imported. Nothing is guessed or filled with demo content.
  */
 
-export class AscXmlParseError extends Error {
+export class TimetableXmlParseError extends Error {
   readonly code: string;
 
-  constructor(message: string, code = 'ascxml-invalid') {
+  constructor(message: string, code = 'xml-invalid') {
     super(message);
-    this.name = 'AscXmlParseError';
+    this.name = 'TimetableXmlParseError';
     this.code = code;
   }
 }
 
-export interface AscXmlImportCounts {
+export interface TimetableXmlImportCounts {
   periods: number;
   days: number;
   grades: number;
@@ -51,7 +49,7 @@ export interface AscXmlImportCounts {
   classrooms: number;
   groups: number;
   students: number;
-  /** aSc lesson rows in the export (joint lessons count once). */
+  /** Lesson rows in the export (joint lessons count once). */
   sourceLessons: number;
   /** Lessons in the Jadawel project (joint lessons split per class). */
   lessons: number;
@@ -60,23 +58,23 @@ export interface AscXmlImportCounts {
   pendingSessions: number;
 }
 
-export interface AscXmlImportReport {
+export interface TimetableXmlImportReport {
   fileName: string;
   format: string;
-  aScVersion: string;
+  formatVersion: string;
   encoding: string;
-  counts: AscXmlImportCounts;
+  counts: TimetableXmlImportCounts;
   warnings: string[];
 }
 
-export interface AscXmlImportResult {
+export interface TimetableXmlImportResult {
   project: Project;
-  report: AscXmlImportReport;
+  report: TimetableXmlImportReport;
 }
 
 type Row = Record<string, string>;
 
-interface AscDocument {
+interface XmlDocument {
   root: Row;
   tables: Map<string, Row[]>;
   encoding: string;
@@ -198,7 +196,7 @@ function parseAttributes(raw: string): Row {
   return attrs;
 }
 
-function parseDocument(text: string, encoding: string): AscDocument {
+function parseDocument(text: string, encoding: string): XmlDocument {
   const tables = new Map<string, Row[]>();
   let root: Row | null = null;
   let index = 0;
@@ -256,9 +254,9 @@ function parseDocument(text: string, encoding: string): AscDocument {
   }
 
   if (!root) {
-    throw new AscXmlParseError(
-      'الملف ليس ملف XML صادراً من aSc Timetables. صدّر البيانات من aSc عبر: ملفات ← تصدير ← قاعدة بيانات aSc Timetables XML.',
-      'ascxml-root'
+    throw new TimetableXmlParseError(
+      'الملف ليس ملف XML صالحاً لبيانات الجداول. اختر ملف XML مصدَّراً لبيانات الجداول (المواد والمعلمون والشعب والقاعات والحصص والتوزيع).',
+      'xml-root'
     );
   }
 
@@ -321,7 +319,7 @@ interface LessonLink {
   pattern: 'single' | 'double';
 }
 
-interface AscLesson {
+interface XmlLesson {
   lessonId: string;
   links: LessonLink[];
   subjectId: ID;
@@ -335,13 +333,13 @@ interface RawPlacement {
   order: number;
 }
 
-export function parseAscXml(
+export function parseTimetableXml(
   input: Uint8Array | ArrayBuffer,
-  fileName = 'ملف aSc'
-): AscXmlImportResult {
+  fileName = 'ملف XML'
+): TimetableXmlImportResult {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   if (bytes.length < 16) {
-    throw new AscXmlParseError('الملف فارغ أو أصغر من أن يكون تصديراً صالحاً.', 'ascxml-size');
+    throw new TimetableXmlParseError('الملف فارغ أو أصغر من أن يكون تصديراً صالحاً.', 'xml-size');
   }
 
   const decoded = decodeBuffer(bytes);
@@ -458,7 +456,7 @@ export function parseAscXml(
 
   const subjectRows = rows('subject');
   const subjects: Subject[] = subjectRows.map((row, index) => ({
-    id: safeId('ax_sub', row.id ?? '', index),
+    id: safeId('tx_sub', row.id ?? '', index),
     name: text(row.name) || `مادة ${index + 1}`,
     short: text(row.short) || text(row.name).slice(0, 6) || `م${index + 1}`,
     color: SUBJECT_COLORS[index % SUBJECT_COLORS.length],
@@ -475,7 +473,7 @@ export function parseAscXml(
 
   const teacherRows = rows('teacher');
   const teachers: Teacher[] = teacherRows.map((row, index) => ({
-    id: safeId('ax_tea', row.id ?? '', index),
+    id: safeId('tx_tea', row.id ?? '', index),
     name:
       text(row.name) ||
       [text(row.firstname), text(row.lastname)].filter(Boolean).join(' ') ||
@@ -496,7 +494,7 @@ export function parseAscXml(
   const classrooms: Classroom[] = classroomRows.map((row, index) => {
     const capacity = Number(text(row.capacity));
     return {
-      id: safeId('ax_room', row.id ?? '', index),
+      id: safeId('tx_room', row.id ?? '', index),
       name: text(row.name) || `قاعة ${index + 1}`,
       short: text(row.short) || text(row.name) || `${index + 1}`,
       capacity: Number.isFinite(capacity) && capacity > 0 ? Math.floor(capacity) : 30,
@@ -511,7 +509,7 @@ export function parseAscXml(
   });
   if (!classrooms.length) {
     classrooms.push({
-      id: 'ax_room_default',
+      id: 'tx_room_default',
       name: 'قاعة عامة',
       short: 'عامة',
       capacity: 30,
@@ -533,17 +531,17 @@ export function parseAscXml(
   const groupsByClass = new Map<string, { id: ID; name: string }[]>();
   const groupMap = new Map<string, { id: ID; classId: string }>();
   groupRows.forEach((row, index) => {
-    const ascClassId = text(row.classid);
-    if (!ascClassId) return;
+    const xmlClassId = text(row.classid);
+    if (!xmlClassId) return;
     const group = {
-      id: safeId('ax_grp', row.id ?? '', index),
+      id: safeId('tx_grp', row.id ?? '', index),
       name: text(row.name) || 'مجموعة'
     };
-    if (row.id) groupMap.set(row.id, { id: group.id, classId: ascClassId });
+    if (row.id) groupMap.set(row.id, { id: group.id, classId: xmlClassId });
     if (text(row.entireclass) === '1') return;
-    const list = groupsByClass.get(ascClassId) ?? [];
+    const list = groupsByClass.get(xmlClassId) ?? [];
     list.push(group);
-    groupsByClass.set(ascClassId, list);
+    groupsByClass.set(xmlClassId, list);
   });
 
   const studentsByClass = new Map<string, number>();
@@ -555,7 +553,7 @@ export function parseAscXml(
 
   const classRows = rows('class');
   const classes: SchoolClass[] = classRows.map((row, index) => {
-    const ascId = text(row.id);
+    const xmlId = text(row.id);
     const name = text(row.name) || text(row.short) || `شعبة ${index + 1}`;
     const homeRoom = splitIds(row.classroomids)
       .map((id) => roomMap.get(id))
@@ -566,16 +564,16 @@ export function parseAscXml(
       if (digits) grade = gradeNames.get(digits) ?? '';
     }
     const studentCount =
-      studentsByClass.get(ascId) ?? Number(text(row.studentcount)) ?? 0;
+      studentsByClass.get(xmlId) ?? Number(text(row.studentcount)) ?? 0;
     return {
-      id: safeId('ax_cls', ascId, index),
+      id: safeId('tx_cls', xmlId, index),
       name,
       short: text(row.short) || name,
       grade,
       students: Number.isFinite(studentCount) && studentCount > 0 ? Math.floor(studentCount) : 25,
       homeRoomId: homeRoom ?? null,
       classTeacherId: teacherMap.get(text(row.teacherid)) ?? null,
-      groups: groupsByClass.get(ascId) ?? [],
+      groups: groupsByClass.get(xmlId) ?? [],
       blockedSlots: [],
       maxLessonsDay: null
     };
@@ -590,7 +588,7 @@ export function parseAscXml(
   /* ---------------------------------------------------------------- */
 
   const lessons: Lesson[] = [];
-  const ascLessons = new Map<string, AscLesson>();
+  const xmlLessons = new Map<string, XmlLesson>();
   let skippedLessons = 0;
   let splitCombined = 0;
   let jointGroups = 0;
@@ -598,7 +596,7 @@ export function parseAscXml(
   let missingTeachers = 0;
 
   rows('lesson').forEach((row, index) => {
-    const ascId = text(row.id) || `lesson-${index}`;
+    const xmlId = text(row.id) || `lesson-${index}`;
     const subjectId = subjectMap.get(text(row.subjectid));
     const classIds = splitIds(row.classids);
     const teacherIds = splitIds(row.teacherids);
@@ -621,8 +619,8 @@ export function parseAscXml(
     }
 
     const targets = classIds
-      .map((ascClassId, classIndex) => ({ ascClassId, classIndex }))
-      .filter(({ ascClassId }) => classMap.has(ascClassId));
+      .map((xmlClassId, classIndex) => ({ xmlClassId, classIndex }))
+      .filter(({ xmlClassId }) => classMap.has(xmlClassId));
 
     if (!targets.length) {
       skippedLessons += 1;
@@ -630,17 +628,17 @@ export function parseAscXml(
     }
     if (targets.length > 1) splitCombined += 1;
     const jointGroupId =
-      targets.length > 1 ? safeId('ax_joint', ascId, index) : undefined;
+      targets.length > 1 ? safeId('tx_joint', xmlId, index) : undefined;
     if (jointGroupId) jointGroups += 1;
 
     const links: LessonLink[] = [];
-    for (const { ascClassId, classIndex } of targets) {
+    for (const { xmlClassId, classIndex } of targets) {
       const teacherId = teacherMap.get(teacherIds[classIndex] ?? teacherIds[0] ?? '');
       if (!teacherId) {
         missingTeachers += 1;
         continue;
       }
-      const classId = classMap.get(ascClassId);
+      const classId = classMap.get(xmlClassId);
       if (!classId) continue;
 
       let classRooms: ID[];
@@ -655,16 +653,16 @@ export function parseAscXml(
             ? [groupIds[classIndex]]
             : [];
 
-      const lessonId = safeId('ax_les', `${ascId}_${classIndex}`, index);
+      const lessonId = safeId('tx_les', `${xmlId}_${classIndex}`, index);
       lessons.push({
         id: lessonId,
         classId,
         subjectId,
         teacherId,
         groupIds: classGroupIds
-          .map((ascGroupId) => {
-            const group = groupMap.get(ascGroupId);
-            return group && group.classId === ascClassId ? group.id : null;
+          .map((xmlGroupId) => {
+            const group = groupMap.get(xmlGroupId);
+            return group && group.classId === xmlClassId ? group.id : null;
           })
           .filter((id): id is ID => Boolean(id)),
         periodsPerWeek: weekly,
@@ -678,7 +676,7 @@ export function parseAscXml(
     }
 
     if (links.length) {
-      ascLessons.set(ascId, { lessonId: ascId, links, subjectId });
+      xmlLessons.set(xmlId, { lessonId: xmlId, links, subjectId });
       for (const teacherId of teacherIds) {
         const mappedTeacher = teacherMap.get(teacherId);
         if (!mappedTeacher) continue;
@@ -702,7 +700,7 @@ export function parseAscXml(
   }
   if (splitCombined) {
     warnings.push(
-      `تم تقسيم ${splitCombined} حصة مشتركة في aSc (${jointGroups} مجموعة دروس مشتركة) إلى حصص مرتبطة لكل شعبة، وتبقى متزامنة في اليوم والفترة والقاعة نفسها.`
+      `تم تقسيم ${splitCombined} حصة مشتركة (${jointGroups} مجموعة دروس مشتركة) إلى حصص مرتبطة لكل شعبة، وتبقى متزامنة في اليوم والفترة والقاعة نفسها.`
     );
   }
   if (oddDoubles) {
@@ -721,8 +719,8 @@ export function parseAscXml(
   const cardRows = rows('card');
 
   cardRows.forEach((row, order) => {
-    const ascLesson = ascLessons.get(text(row.lessonid));
-    if (!ascLesson) {
+    const xmlLesson = xmlLessons.get(text(row.lessonid));
+    if (!xmlLesson) {
       skippedCards += 1;
       return;
     }
@@ -755,10 +753,10 @@ export function parseAscXml(
       .filter((id): id is ID => Boolean(id));
 
     for (const day of resolved) {
-      ascLesson.links.forEach((link, linkIndex) => {
+      xmlLesson.links.forEach((link, linkIndex) => {
         const classRecord = classes.find((item) => item.id === link.classId);
         const fallbackRoom =
-          classRecord?.homeRoomId ?? classrooms[0]?.id ?? 'ax_room_default';
+          classRecord?.homeRoomId ?? classrooms[0]?.id ?? 'tx_room_default';
         const roomId = cardRooms[linkIndex] ?? cardRooms[0] ?? fallbackRoom;
         rawPlacements.push({
           lessonId: link.id,
@@ -825,15 +823,15 @@ export function parseAscXml(
   const pendingSessions = Math.max(0, requiredSessions - placements.length);
   if (pendingSessions) {
     warnings.push(
-      `يوجد ${pendingSessions} حصة أسبوعية غير موزعة في ملف aSc؛ ستظهر ضمن الحصص المتبقية في جداول ويمكن للجنة توزيعها.`
+      `يوجد ${pendingSessions} حصة أسبوعية غير موزعة في ملف XML؛ ستظهر ضمن الحصص المتبقية في جداول ويمكن للجنة توزيعها.`
     );
   }
 
   if (!subjectRows.length || !teacherRows.length || !classRows.length) {
     if (!subjectRows.length && !teacherRows.length && !classRows.length) {
-      throw new AscXmlParseError(
-        'الملف لا يحتوي جداول المواد والمعلمين والشعب. تأكد من اختيار تصدير «قاعدة بيانات aSc Timetables XML» من aSc.',
-        'ascxml-data'
+      throw new TimetableXmlParseError(
+        'الملف لا يحتوي جداول المواد والمعلمين والشعب. تأكد من اختيار تصدير قاعدة بيانات XML للجداول.',
+        'xml-data'
       );
     }
   }
@@ -849,14 +847,14 @@ export function parseAscXml(
 
   const baseName = fileName.replace(/\.[^.]+$/, '').trim();
   const settings = defaultSettings();
-  settings.schoolName = baseName || 'مشروع aSc';
+  settings.schoolName = baseName || 'مشروع جديد';
   settings.academicYear = '';
   settings.principal = '';
   settings.activeDays = activeDays.length ? activeDays : settings.activeDays;
   settings.periods = periods.length ? periods.slice(0, 14) : settings.periods;
   settings.breaksAfter = [];
   settings.autoBackup = true;
-  // aSc does not export a per-class daily cap. Allow a full teaching day so
+  // The XML export does not carry a per-class daily cap. Allow a full teaching day so
   // the imported timetable is never reported as exceeding an invented limit.
   settings.defaultMaxLessonsPerDay = Math.max(
     1,
@@ -868,7 +866,7 @@ export function parseAscXml(
     warnings.push('لا يحتوي الملف على جدول الصفوف الدراسية؛ يمكنك إدخال الصف لكل شعبة يدوياً.');
   }
   warnings.push(
-    'اسم المدرسة والسنة الدراسية غير موجودين في ملف aSc XML؛ حُفظ اسم الملف كاسم مبدئي ويمكن تعديله من الإعدادات.'
+    'اسم المدرسة والسنة الدراسية غير موجودين في ملف XML؛ حُفظ اسم الملف كاسم مبدئي ويمكن تعديله من الإعدادات.'
   );
   const multiWeek = rows('weeksdef').some((row) => splitIds(row.weeks).length > 1);
   if (multiWeek) {
@@ -877,7 +875,7 @@ export function parseAscXml(
     );
   }
   warnings.push(
-    'لا يصدّر aSc في ملف XML قيود المعلمين الزمنية (التفضيلات والاستثناءات)؛ أعد ضبطها من صفحة «القيود والعلاقات» إن كنت تحتاجها.'
+    'لا يحمل ملف XML قيود المعلمين الزمنية (التفضيلات والاستثناءات)؛ أعد ضبطها من صفحة «القيود والعلاقات» إن كنت تحتاجها.'
   );
   if (studentsByClass.size) {
     warnings.push(
@@ -908,8 +906,9 @@ export function parseAscXml(
     project,
     report: {
       fileName,
-      format: text(document.root.displayname) || 'aSc Timetables XML',
-      aScVersion: text(document.root.ascttversion),
+      format: 'XML للجداول',
+      // The format version is read from the file's own `ascttversion` attribute.
+      formatVersion: text(document.root.ascttversion),
       encoding: document.encoding,
       counts: {
         periods: periods.length,
@@ -923,7 +922,7 @@ export function parseAscXml(
           ? [...groupsByClass.values()].reduce((sum, list) => sum + list.length, 0)
           : 0,
         students: [...studentsByClass.values()].reduce((sum, count) => sum + count, 0),
-        sourceLessons: ascLessons.size,
+        sourceLessons: xmlLessons.size,
         lessons: lessons.length,
         cards: cardRows.length,
         placements: placements.length,
