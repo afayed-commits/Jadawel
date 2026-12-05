@@ -105,6 +105,7 @@
   padding: 3px 5px;
   margin-bottom: 2px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -140,6 +141,19 @@
   font-size: 9px;
   height: auto;
   padding: 3px;
+}
+
+/* Print tables use a fixed layout with percentage columns (from the
+   <colgroup> the builders emit) so a table can never grow wider than
+   its page or grid cell: long words wrap inside the cell instead of
+   pushing the table past the page edge. */
+.print-sheet table.print-table {
+  table-layout: fixed;
+}
+
+.print-sheet table.print-table th,
+.print-sheet table.print-table td {
+  overflow-wrap: anywhere;
 }
 
 .print-sheet footer {
@@ -267,6 +281,14 @@
   gap: 12px;
 }
 
+/* Grid items must not force their track wider than the page: a sheet's
+   content width must never expand a 1fr column past the printable area
+   (grid items default to min-width:auto, i.e. their content width). */
+.print-page.is-grid-2 > *,
+.print-page.is-grid-3 > * {
+  min-width: 0;
+}
+
 /* Transposed individual tables (print only): days as rows, periods as
    columns, with a break column after the break periods. */
 .print-sheet th.day {
@@ -326,7 +348,7 @@
 }
 
 .print-sheet.is-wide:not(.is-large) td {
-  height: 32px;
+  height: 22px;
 }
 
 .print-sheet.is-wide:not(.is-large) .chip strong {
@@ -336,6 +358,30 @@
 .print-sheet.is-wide:not(.is-large) .chip span,
 .print-sheet.is-wide:not(.is-large) .chip small {
   font-size: 6.5px;
+}
+
+/* Wide wall boards: the same one-page budget as the master, but with the
+   large layout — tighter rows and smaller headers than .is-large, so 18
+   rows still fit one landscape page. */
+.print-sheet.is-wide.is-large table {
+  font-size: 11px;
+}
+
+.print-sheet.is-wide.is-large thead th {
+  font-size: 11px;
+  padding: 4px 2px;
+}
+
+.print-sheet.is-wide.is-large th.entity {
+  font-size: 12px;
+}
+
+.print-sheet.is-wide.is-large td {
+  height: 26px;
+}
+
+.print-sheet.is-wide.is-large .chip strong {
+  font-size: 10px;
 }
 
 /* ------------------------------------------------------------------ */
@@ -578,6 +624,12 @@
 
   .print-sheet {
     break-inside: avoid;
+  }
+
+  /* A table row is never cut in half at a page break. */
+  .print-sheet table.print-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .preview-page-label {
