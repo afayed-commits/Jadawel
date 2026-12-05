@@ -1,10 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { ID, Lesson, Placement, Project } from '@core/types';
 import { WEEK_DAYS } from '@core/types';
 import { expandSessions } from '@core/solver';
 import { sanitizeFileName } from '@core/project';
+import { buildIndividualSheet, defaultPrintScope, escapeHtml } from '@core/print';
+import type { PrintJobSettings } from '@core/print';
 import { useAppStore } from '../store/useAppStore';
 import { Icon } from '../components/Icon';
+import { PrintJobSheets, PrintPreviewModal } from '../components/PrintPreview';
 import {
   Button,
   Badge,
@@ -22,14 +26,6 @@ type ViewKind = 'class' | 'teacher' | 'room';
 interface ChipData {
   placement: Placement;
   lesson: Lesson;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
 
 function slotOf(placement: Placement): string {
@@ -258,37 +254,10 @@ export function TimetablePage() {
   /* ---------------------------------------------------------------- */
 
   const exportHtml = async () => {
-    const rows: string[] = [];
-    for (let period = 0; period < periodCount; period += 1) {
-      const time = project.settings.periods[period];
-      const cells = days
-        .map((day) => {
-          const list = placementsBySlot.get(`${day}-${period}`) ?? [];
-          const inner = list
-            .map(({ lesson, placement }) => {
-              const subject = subjects.get(lesson.subjectId);
-              const teacher = teachers.get(lesson.teacherId);
-              const cls = classes.get(lesson.classId);
-              const room = rooms.get(placement.roomId);
-              return `<div class="chip" style="border-color:${subject?.color ?? '#0f766e'}55;background:${subject?.color ?? '#0f766e'}18">
-                <strong>${escapeHtml(subject?.name ?? '')}</strong>
-                <span>${escapeHtml(view === 'teacher' ? cls?.name ?? '' : teacher?.name ?? '')}</span>
-                <small>${escapeHtml(view === 'room' ? cls?.name ?? '' : room?.name ?? '')}</small>
-              </div>`;
-            })
-            .join('');
-          return `<td>${inner || '<span class="empty">—</span>'}</td>`;
-        })
-        .join('');
-      rows.push(
-        `<tr><th class="time"><b>${latn(period + 1)}</b><span>${time?.start ?? ''}<br/>${time?.end ?? ''}</span></th>${cells}</tr>`
-      );
-      if (project.settings.breaksAfter.includes(period)) {
-        rows.push(
-          `<tr class="break"><td colspan="${days.length + 1}">استراحة</td></tr>`
-        );
-      }
-    }
+    if (!currentId) return;
+    // Same fragment the preview and the printed sheets render (src/core/print).
+    const sheet = buildIndividualSheet(project, view, currentId, defaultPrintScope(project));
+    if (!sheet) return;
     const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${escapeHtml(
       project.settings.schoolName
     )} — ${escapeHtml(viewTitle ?? '')}</title><style>
@@ -314,13 +283,7 @@ export function TimetablePage() {
       footer{margin-top:12px;font-size:9px;color:#7b8c86;display:flex;justify-content:space-between}
       @page{size:A4 landscape;margin:8mm}
     </style></head><body>
-      <header><div><h1>${escapeHtml(project.settings.schoolName)}</h1><p>${escapeHtml(
-        project.settings.academicYear
-      )} · الجدول الأسبوعي</p></div><span class="tag">${escapeHtml(viewTitle ?? '')}</span></header>
-      <table><thead><tr><th class="time">الحصة</th>${days
-        .map((day) => `<th>${WEEK_DAYS[day]}</th>`)
-        .join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>
-      <footer><span>أُنشئ بواسطة جداول</span><span>${new Date().toLocaleDateString('ar-SA')}</span></footer>
+      ${sheet.html}
     </body></html>`;
     try {
       const result = await window.jadawel.exportFile({
@@ -335,6 +298,22 @@ export function TimetablePage() {
   };
 
   const print = () => {
+    setPrintOpen(true);
+  };
+
+  // Print job: set by the preview dialog, rendered into the print-only
+  // container, then window.print(). Cleared after the print dialog closes
+  // so a later Ctrl+P prints the page itself again (old behavior).
+  const [printOpen, setPrintOpen] = useState(false);
+  const [printJob, setPrintJob] = useState<PrintJobSettings | null>(null);
+  useEffect(() => {
+    const clear = () => setPrintJob(null);
+    window.addEventListener('afterprint', clear);
+    return () => window.removeEventListener('afterprint', clear);
+  }, []);
+  const runPrintJob = (job: PrintJobSettings) => {
+    // Flush the sheets into the DOM before opening the system dialog.
+    flushSync(() => setPrintJob(job));
     window.print();
   };
 
@@ -381,7 +360,17 @@ export function TimetablePage() {
   };
 
   return (
-    <div className="page timetable-page">
+    <div className={`page timetable-page${printJob ? ' printing' : ''}`}>
+      <PrintPreviewModal
+        open={printOpen}
+        onClose={() => setPrintOpen(false)}
+        project={project}
+        current={{ view, id: currentId }}
+        onPrint={runPrintJob}
+      />
+      {printJob ? (
+        <PrintJobSheets job={printJob} project={project} current={{ view, id: currentId }} />
+      ) : null}
       <div className="tt-toolbar">
         <div className="tt-toolbar-start">
           <div className="segmented" role="tablist" aria-label="نوع العرض">
