@@ -119,9 +119,9 @@ export function PrintPreviewModal({
     [project, current.view, current.id]
   );
   const [targetId, setTargetId] = useState<PrintTargetId>('current');
-  // Default orientation follows the report layout (individuals portrait,
-  // wide masters landscape) so @page matches the paper.
-  const [orientation, setOrientation] = useState<PrintOrientation>('portrait');
+  // Default orientation follows the report layout (every timetable is
+  // landscape — see orientationForTarget).
+  const [orientation, setOrientation] = useState<PrintOrientation>('landscape');
   const [sizeMode, setSizeMode] = useState<PrintSizeMode>('normal');
   const [across, setAcross] = useState(1);
   const [down, setDown] = useState(1);
@@ -136,7 +136,7 @@ export function PrintPreviewModal({
   const [periodTo, setPeriodTo] = useState(Math.max(0, periodCount - 1));
 
   const target = targets.find((t) => t.id === targetId) ?? targets[0];
-  const recommendedOrientation = target ? orientationForTarget(target.id) : 'portrait';
+  const recommendedOrientation = target ? orientationForTarget(target.id) : 'landscape';
   const fitForced = sizeMode === 'one-per-page';
   const effectiveFit = fitForced ? { fitWidth: true, fitHeight: true } : { fitWidth, fitHeight };
 
@@ -219,7 +219,8 @@ export function PrintPreviewModal({
           <span style={{ flex: 1 }} />
           <span className="muted" style={{ fontSize: 12 }}>
             {latn(sheets.length)} {sheets.length === 1 ? 'جدول' : 'جداول'} ·{' '}
-            {latn(pages.length)} {pages.length === 1 ? 'صفحة' : 'صفحات'}
+            {latn(pages.length)} {pages.length === 1 ? 'صفحة' : 'صفحات'} · الاتجاه:{' '}
+            {orientation === 'landscape' ? 'أفقي' : 'عمودي'}
           </span>
           <Button
             icon="printer"
@@ -318,10 +319,16 @@ export function PrintPreviewModal({
             </button>
           </div>
           <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
-            المناسب لهذا التقرير:{' '}
-            {recommendedOrientation === 'portrait' ? 'عمودي' : 'أفقي'} — طابق نفس الاتجاه في
-            حوار طباعة النظام وإلا ظهرت الصفحات مائلة
+            كل الجداول أفقي — اختر «أفقي» في حوار طباعة النظام وإلا ظهرت الصفحات مائلة.
           </div>
+          {orientation !== recommendedOrientation ? (
+            <div style={{ fontSize: 12, marginTop: 6, fontWeight: 700, color: '#b45309' }}>
+              تنبيه: الاتجاه المختار ({orientation === 'portrait' ? 'عمودي' : 'أفقي'})
+              يختلف عن المناسب لهذا التقرير (
+              {recommendedOrientation === 'portrait' ? 'عمودي' : 'أفقي'}) — قد تظهر
+              الصفحات مائلة. اختر الاتجاه المناسب وطابقه في حوار النظام.
+            </div>
+          ) : null}
         </Field>
         <Field label="حجم الجدول" className="span-2">
           <span className="radio-col">

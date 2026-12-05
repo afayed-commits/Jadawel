@@ -113,24 +113,20 @@ export function defaultPrintJob(project: Project, targetId: PrintTargetId): Prin
 }
 
 /**
- * Page orientation a report is designed for: individual timetables are
- * portrait-friendly (periods as columns, days as rows), while the wide
- * master tables need landscape. The preview and the print job default to
- * this so @page matches the layout. The system print dialog has its own
- * orientation setting that cannot be forced from here — the preview
- * dialog tells the user to match it (see PrintPreviewModal).
+ * Page orientation for every print job: LANDSCAPE, unconditionally. Every
+ * timetable is wider than tall — the individual table is 7 periods wide
+ * against 5 days tall, the teachers master is 35 columns against 18
+ * rows, the sections master 35 against 9 — and even 4 tables in a 2×2
+ * grid stay wider than tall. The preview and the print job default to
+ * this, and the owner picks landscape in the system dialog every time,
+ * so @page always matches the paper and the rotation problem ends by
+ * construction. The system dialog has its own orientation setting that
+ * cannot be forced from here — the preview dialog tells the user to
+ * match it (see PrintPreviewModal). The picker stays as a manual
+ * override; the target id is kept so a per-target rule can return later.
  */
-export function orientationForTarget(targetId: PrintTargetId): PrintOrientation {
-  switch (targetId) {
-    case 'master-classes':
-    case 'master-teachers':
-    case 'rooms-summary':
-    case 'wall-classes':
-    case 'wall-teachers':
-      return 'landscape';
-    default:
-      return 'portrait';
-  }
+export function orientationForTarget(_targetId: PrintTargetId): PrintOrientation {
+  return 'landscape';
 }
 
 /** Timetables per printed page for a job + target (1 for locked targets). */
@@ -225,6 +221,17 @@ function chipHtml(
   </div>`;
 }
 
+/**
+ * One-line chip for master tables: the row already says whose lesson it
+ * is, so only the remaining half is shown — the section for a teacher
+ * row, the teacher for a section row, the section for a room row. The
+ * subject name is dropped (it only made the cells wider and taller);
+ * the subject colour is kept, so the colour still tells the subject.
+ */
+function chipMinimal(color: string, text: string): string {
+  return `<div class="chip" style="border-color:${color}55;background:${color}18"><strong>${escapeHtml(text)}</strong></div>`;
+}
+
 function chipForPlacement(
   look: Lookups,
   placement: Placement,
@@ -237,10 +244,21 @@ function chipForPlacement(
   const cls = look.classes.get(lesson.classId);
   const room = look.rooms.get(placement.roomId);
   const color = subject?.color ?? '#0f766e';
-  if (kind === 'teacher' || kind === 'master-teachers') {
+  // Master tables: minimal cells (see chipMinimal). Individual tables
+  // and the HTML export keep the full three-line chips below.
+  if (kind === 'master-teachers') {
+    return chipMinimal(color, cls?.name ?? subject?.name ?? '');
+  }
+  if (kind === 'master-classes') {
+    return chipMinimal(color, teacher?.name ?? subject?.name ?? '');
+  }
+  if (kind === 'rooms-summary') {
+    return chipMinimal(color, cls?.name ?? subject?.name ?? '');
+  }
+  if (kind === 'teacher') {
     return chipHtml(color, subject?.name ?? '', cls?.name ?? '', room?.name ?? '');
   }
-  if (kind === 'room' || kind === 'rooms-summary') {
+  if (kind === 'room') {
     return chipHtml(color, subject?.name ?? '', teacher?.name ?? '', cls?.name ?? '');
   }
   if (kind === 'subject') {
@@ -251,7 +269,7 @@ function chipForPlacement(
       [teacher?.name ?? '', room?.name ?? ''].filter(Boolean).join(' · ')
     );
   }
-  // 'class' | 'master-classes'
+  // 'class'
   return chipHtml(color, subject?.name ?? '', teacher?.name ?? '', room?.name ?? '');
 }
 
@@ -357,6 +375,18 @@ function individualPrintTableHtml(
     if (scope.hideEmptyColumns && !days.some((day) => chipAt(day, period))) continue;
     periods.push(period);
   }
+  // Fixed-layout column widths (percentages of the table width, summing
+  // to 100): the table can never grow wider than its page or grid cell,
+  // however long the chip text is. Day 13%, each break 5%, the periods
+  // share the rest equally.
+  const pct = (n: number): string => `${n.toFixed(3)}%`;
+  const periodWidth = (100 - 13 - 5 * breaks.length) / Math.max(1, periods.length);
+  const colgroup = `<colgroup><col style="width:${pct(13)}">${periods
+    .map((period) => {
+      const col = `<col style="width:${pct(periodWidth)}">`;
+      return breaks.includes(period) ? `${col}<col style="width:${pct(5)}">` : col;
+    })
+    .join('')}</colgroup>`;
   const headCells = periods
     .map((period) => {
       const time = project.settings.periods[period];
@@ -376,7 +406,7 @@ function individualPrintTableHtml(
       return `<tr><th class="day">${WEEK_DAYS[day]}</th>${cells}</tr>`;
     })
     .join('');
-  return `<table><thead><tr><th class="day">اليوم</th>${headCells}</tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="print-table">${colgroup}<thead><tr><th class="day">اليوم</th>${headCells}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 /**
@@ -547,7 +577,17 @@ export function buildMasterSheets(
       return `<tr><th class="entity">${escapeHtml(column.name)}</th>${cells}</tr>`;
     })
     .join('');
-  const table = `<table><thead><tr>${headTop}</tr><tr>${headPeriods}</tr></thead><tbody>${rows}</tbody></table>`;
+  // Fixed-layout column widths: entity 10%, the period columns share the
+  // remaining 90% equally — the wide table is exactly the printable
+  // width, never wider, however long the cell text is.
+  const totalPeriods = dayGroups.reduce((sum, group) => sum + group.periods.length, 0);
+  const masterPeriodWidth = totalPeriods > 0 ? 90 / totalPeriods : 0;
+  const colgroup = `<colgroup><col style="width:10.000%">${dayGroups
+    .flatMap((group) =>
+      group.periods.map(() => `<col style="width:${masterPeriodWidth.toFixed(3)}%">`)
+    )
+    .join('')}</colgroup>`;
+  const table = `<table class="print-table">${colgroup}<thead><tr>${headTop}</tr><tr>${headPeriods}</tr></thead><tbody>${rows}</tbody></table>`;
   return [
     { title: label, html: sheetShell(project, label, table, scope.showSchoolHeader), large, wide: true }
   ];
