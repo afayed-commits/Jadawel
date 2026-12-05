@@ -2,7 +2,7 @@
 
 تطبيق سطح مكتب عربي بالكامل (RTL) لبناء الجدول المدرسي الأسبوعي وإدارته وتحليله، مستقل عن أي تطبيق آخر ويعمل دون اتصال بالإنترنت. بُني بواجهة حديثة باستخدام **Electron + React + TypeScript**، ويُوزَّع كتطبيق Windows مثبَّت أو نسخة محمولة.
 
-> **الإصدار:** 1.2.2 · **المنصة:** Windows 10/11 (x64) · **اللغة:** العربية · **الاتجاه:** من اليمين إلى اليسار
+> **الإصدار:** 1.2.3 · **المنصة:** Windows 10/11 (x64) · **اللغة:** العربية · **الاتجاه:** من اليمين إلى اليسار
 
 ![لوحة التحكم](tests/screenshots/01-dashboard-light.png)
 
@@ -159,7 +159,7 @@
 
 ### 1) المثبّت (موصى به)
 
-[تنزيل Jadawel-Setup-1.2.2.exe](https://github.com/afayed-commits/Jadawel/releases/download/v1.2.2/Jadawel-Setup-1.2.2.exe) · أو بعد البناء المحلي: `release\Jadawel-Setup-1.2.2.exe`
+[تنزيل Jadawel-Setup-1.2.3.exe](https://github.com/afayed-commits/Jadawel/releases/download/v1.2.3/Jadawel-Setup-1.2.3.exe) · أو بعد البناء المحلي: `release\Jadawel-Setup-1.2.3.exe`
 
 - مثبّت رسومي **لكل المستخدمين**، مجلده الافتراضي `C:\Program Files\Jadawel`، مع إمكانية اختيار مجلد آخر أثناء التثبيت.
 - ينشئ اختصاراً على سطح المكتب وفي قائمة ابدأ باسم **جداول** لجميع المستخدمين.
@@ -167,7 +167,7 @@
 
 ### 2) النسخة المحمولة
 
-[تنزيل Jadawel-Portable-1.2.2.exe](https://github.com/afayed-commits/Jadawel/releases/download/v1.2.2/Jadawel-Portable-1.2.2.exe) · أو بعد البناء المحلي: `release\Jadawel-Portable-1.2.2.exe`
+[تنزيل Jadawel-Portable-1.2.3.exe](https://github.com/afayed-commits/Jadawel/releases/download/v1.2.3/Jadawel-Portable-1.2.3.exe) · أو بعد البناء المحلي: `release\Jadawel-Portable-1.2.3.exe`
 
 - تعمل مباشرة دون تثبيت.
 - تُنشئ بياناتها في مجلد **`Jadawel-Data`** بجوار ملف النسخة المحمولة، ما يجعل نقلها مع بياناتها ممكناً.
@@ -406,7 +406,7 @@ Jadawel/
 
 ## القيود الحالية
 
-هذه قيود معروفة ومقصودة في الإصدار 1.2.2، وليست ادعاءات اكتمال:
+هذه قيود معروفة ومقصودة في الإصدار 1.2.3، وليست ادعاءات اكتمال:
 
 1. **Windows x64 فقط.** لا توجد حزم لـ macOS أو Linux في هذا التسليم.
 2. **ملفات غير موقّعة.** قد يظهر تحذير SmartScreen. التحديث التلقائي مدعوم بدءاً من أول إصدار يُبنى بعد إضافة التحديث التلقائي (انظر «التحديث التلقائي» أدناه).
