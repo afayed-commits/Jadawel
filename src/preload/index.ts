@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { Project } from '../core/types';
-import type { AscXmlImportReport } from '../core/ascXml';
+import type { TimetableXmlImportReport } from '../core/timetableXml';
 import type { BackupEntry } from '../main/storage';
 
 const api = {
@@ -44,11 +44,11 @@ const api = {
       project?: Project;
       filePath?: string;
     }>,
-  importAscXml: () =>
-    ipcRenderer.invoke('dialog:importAscXml') as Promise<{
+  importTimetableXml: () =>
+    ipcRenderer.invoke('dialog:importTimetableXml') as Promise<{
       canceled: boolean;
       project?: Project;
-      report?: AscXmlImportReport;
+      report?: TimetableXmlImportReport;
       filePath?: string;
       error?: string;
     }>,

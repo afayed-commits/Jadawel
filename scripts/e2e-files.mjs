@@ -127,29 +127,29 @@ async function main() {
   const backupsAfter = await page.locator('.backup-card').count();
   check(backupsAfter > backupsBefore, `import creates a protective backup (${backupsBefore} → ${backupsAfter})`);
 
-  // aSc Timetables XML import: full database + timetable.
-  const ascXml = path.join(root, 'tests', 'fixtures', 'asc-timetables-demo1.xml');
-  if (fs.existsSync(ascXml)) {
+  // Timetable XML import: full database + timetable.
+  const timetableXml = path.join(root, 'tests', 'fixtures', 'asc-timetables-demo1.xml');
+  if (fs.existsSync(timetableXml)) {
     await app.evaluate(({ dialog }, target) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [target] });
-    }, ascXml);
-    const backupsBeforeAsc = await page.locator('.backup-card').count();
-    await page.getByRole('button', { name: 'استيراد من aSc' }).first().click();
+    }, timetableXml);
+    const backupsBeforeXml = await page.locator('.backup-card').count();
+    await page.getByRole('button', { name: 'استيراد ملف XML' }).first().click();
     await page.waitForSelector('.modal');
     await page.getByRole('button', { name: 'اختيار الملف واستيراده' }).click();
     await page.waitForTimeout(2500);
     check(
       (await page.locator('.page h1').first().innerText()).includes('الشعب والمعلمون'),
-      'aSc XML import opens the editable data page'
+      'XML import opens the editable data page'
     );
     const classCards = await page.locator('.entity-card').count();
-    check(classCards === 27, `aSc XML import shows 27 imported classes (${classCards})`);
+    check(classCards === 27, `XML import shows 27 imported classes (${classCards})`);
     for (const button of await page.locator('.toast-close').all()) {
       await button.click({ timeout: 2000 }).catch(() => {});
     }
     await page.waitForTimeout(400);
     await page.screenshot({
-      path: path.join(root, 'tests', 'screenshots', '10-asc-import-data.png')
+      path: path.join(root, 'tests', 'screenshots', '10-xml-import-data.png')
     });
     check(
       (await page.locator('.entity-card', { hasText: '5.A' }).count()) > 0,
@@ -178,57 +178,57 @@ async function main() {
       'imported class can be edited directly'
     );
 
-    const savedAfterAsc = JSON.parse(
+    const savedAfterXml = JSON.parse(
       fs.readFileSync(path.join(userData, 'project.json'), 'utf8')
     );
-    check(savedAfterAsc.classes?.length === 27, 'aSc XML import saves 27 classes');
-    check(savedAfterAsc.subjects?.length === 24, 'aSc XML import saves 24 subjects');
-    check(savedAfterAsc.teachers?.length === 45, 'aSc XML import saves 45 teachers');
-    check(savedAfterAsc.classrooms?.length === 34, 'aSc XML import saves 34 classrooms');
-    check(savedAfterAsc.lessons?.length === 397, 'aSc XML import saves 397 class lessons');
-    check(savedAfterAsc.placements?.length === 831, 'aSc XML import saves 831 placements');
+    check(savedAfterXml.classes?.length === 27, 'XML import saves 27 classes');
+    check(savedAfterXml.subjects?.length === 24, 'XML import saves 24 subjects');
+    check(savedAfterXml.teachers?.length === 45, 'XML import saves 45 teachers');
+    check(savedAfterXml.classrooms?.length === 34, 'XML import saves 34 classrooms');
+    check(savedAfterXml.lessons?.length === 397, 'XML import saves 397 class lessons');
+    check(savedAfterXml.placements?.length === 831, 'XML import saves 831 placements');
     check(
-      savedAfterAsc.settings?.activeDays?.length === 5,
-      'aSc XML import saves the exported 5-day week'
+      savedAfterXml.settings?.activeDays?.length === 5,
+      'XML import saves the exported 5-day week'
     );
     check(
-      savedAfterAsc.classes?.some((item) => item.name === '5.A-معدلة'),
-      'aSc imported class edit is persisted'
+      savedAfterXml.classes?.some((item) => item.name === '5.A-معدلة'),
+      'XML imported class edit is persisted'
     );
 
     await openNav(page, 'النسخ الاحتياطي');
     for (const button of await page.locator('.toast-close').all()) {
       await button.click({ timeout: 2000 }).catch(() => {});
     }
-    const ascCard = page.locator('.card', { hasText: 'استيراد بيانات aSc Timetables كاملة' }).first();
-    await ascCard.scrollIntoViewIfNeeded();
+    const xmlCard = page.locator('.card', { hasText: 'استيراد بيانات XML للجداول كاملة' }).first();
+    await xmlCard.scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     await page.screenshot({
-      path: path.join(root, 'tests', 'screenshots', '11-asc-import-report.png')
+      path: path.join(root, 'tests', 'screenshots', '11-xml-import-report.png')
     });
-    const reportsText = await ascCard.innerText();
+    const reportsText = await xmlCard.innerText();
     check(reportsText.includes('24 مادة'), 'import report shows the subject count');
     check(reportsText.includes('831'), 'import report shows the placement count');
-    const backupsAfterAsc = await page.locator('.backup-card').count();
+    const backupsAfterXml = await page.locator('.backup-card').count();
     check(
-      backupsAfterAsc > backupsBeforeAsc,
-      `aSc XML import creates a protective backup (${backupsBeforeAsc} → ${backupsAfterAsc})`
+      backupsAfterXml > backupsBeforeXml,
+      `XML import creates a protective backup (${backupsBeforeXml} → ${backupsAfterXml})`
     );
 
-    // A non-aSc XML file must be rejected without touching the imported project.
+    // A non-timetable XML file must be rejected without touching the imported project.
     const badXml = path.join(exportsDir, 'bad.xml');
     fs.writeFileSync(badXml, '<?xml version="1.0"?><root><item id="1"/></root>');
     await app.evaluate(({ dialog }, target) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [target] });
     }, badXml);
-    await page.getByRole('button', { name: 'استيراد من aSc' }).first().click();
+    await page.getByRole('button', { name: 'استيراد ملف XML' }).first().click();
     await page.waitForSelector('.modal');
     await page.getByRole('button', { name: 'اختيار الملف واستيراده' }).click();
     await page.waitForTimeout(1500);
     const rejectToast = (await page.locator('.toast').allInnerTexts()).join(' ');
     check(
-      rejectToast.includes('تعذر استيراد ملف aSc'),
-      'a file that is not an aSc XML export is rejected with a clear Arabic message'
+      rejectToast.includes('تعذر استيراد ملف XML'),
+      'a file that is not a timetable XML export is rejected with a clear Arabic message'
     );
     const stillImported = JSON.parse(
       fs.readFileSync(path.join(userData, 'project.json'), 'utf8')

@@ -10,7 +10,7 @@ import type {
 import { analyzeProject, computeSoftScore, generateTimetable, optimizePlacements } from '@core/solver';
 import { cloneProject, normalizeProject } from '@core/project';
 import { nowISO } from '@core/defaults';
-import type { AscXmlImportReport } from '@core/ascXml';
+import type { TimetableXmlImportReport } from '@core/timetableXml';
 
 export type PageKey =
   | 'dashboard'
@@ -54,7 +54,7 @@ interface AppState {
   timetable: { view: TimetableView; id: string | null };
   toasts: Toast[];
   firstRun: boolean;
-  lastAscImportReport: AscXmlImportReport | null;
+  lastTimetableXmlImportReport: TimetableXmlImportReport | null;
 
   init: () => Promise<void>;
   setPage: (page: PageKey) => void;
@@ -72,7 +72,7 @@ interface AppState {
   deleteBackup: (fileName: string) => Promise<void>;
   exportProject: () => Promise<void>;
   importProject: () => Promise<void>;
-  importAscXml: () => Promise<void>;
+  importTimetableXml: () => Promise<void>;
   toast: (message: string, type?: Toast['type'], detail?: string) => void;
   dismissToast: (id: string) => void;
 }
@@ -207,7 +207,7 @@ export const useAppStore = create<AppState>((set, get) => {
     timetable: { view: 'class', id: null },
     toasts: [],
     firstRun: false,
-    lastAscImportReport: null,
+    lastTimetableXmlImportReport: null,
 
     init: async () => {
       try {
@@ -514,26 +514,26 @@ export const useAppStore = create<AppState>((set, get) => {
       }
     },
 
-    importAscXml: async () => {
+    importTimetableXml: async () => {
       try {
-        const result = await window.jadawel.importAscXml();
+        const result = await window.jadawel.importTimetableXml();
         if (result.canceled) return;
         if (result.error || !result.project) {
           get().toast(
-            'تعذر استيراد ملف aSc',
+            'تعذر استيراد ملف XML',
             'error',
-            result.error ?? 'الملف لا يحتوي بيانات aSc Timetables XML قابلة للقراءة.'
+            result.error ?? 'الملف لا يحتوي بيانات XML للجداول قابلة للقراءة.'
           );
           return;
         }
         const project = normalizeProject(result.project);
         const current = get().project;
         if (current) {
-          await window.jadawel.createBackup(current, 'نسخة قبل استيراد بيانات aSc');
+          await window.jadawel.createBackup(current, 'نسخة قبل استيراد بيانات XML');
         }
         set({
           project,
-          lastAscImportReport: result.report ?? null,
+          lastTimetableXmlImportReport: result.report ?? null,
           lastSavedAt: nowISO(),
           page: 'data',
           timetable: { view: 'class', id: project.classes[0]?.id ?? null }
@@ -543,9 +543,9 @@ export const useAppStore = create<AppState>((set, get) => {
         const counts = result.report?.counts;
         const summary = counts
           ? `${counts.subjects} مادة، ${counts.teachers} معلماً، ${counts.classes} شعبة، ${counts.classrooms} قاعة، ${counts.lessons} حصة أسبوعية، ${counts.placements} توزيعاً.`
-          : 'تم استيراد بيانات aSc كاملة.';
+          : 'تم استيراد بيانات XML كاملة.';
         get().toast(
-          'تم استيراد بيانات aSc',
+          'تم استيراد بيانات XML',
           'success',
           `${summary} راجع تفاصيل الاستيراد في صفحة النسخ الاحتياطي.`
         );
@@ -557,7 +557,7 @@ export const useAppStore = create<AppState>((set, get) => {
           );
         }
       } catch (error) {
-        get().toast('تعذر استيراد ملف aSc', 'error', error instanceof Error ? error.message : String(error));
+        get().toast('تعذر استيراد ملف XML', 'error', error instanceof Error ? error.message : String(error));
       }
     },
 
