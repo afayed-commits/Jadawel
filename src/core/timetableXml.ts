@@ -4,6 +4,7 @@ import type {
   Lesson,
   Placement,
   Project,
+  RoomType,
   SchoolClass,
   Subject,
   Teacher
@@ -283,6 +284,57 @@ function timeValue(value: string | undefined, fallback: string): string {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
+/**
+ * Infer a room's type from its name (P3-13 / P1-8). The XML export does
+ * not carry room types, so the name is the only signal:
+ * - مختبر/معمل + حاسوب/حاسب → computer lab; any other مختبر/معمل → science lab
+ * - ملعب/صالة → playground; مرسم → art room; موسيقى → music; مصادر → resource room
+ * - anything else → عادي.
+ * This is a heuristic: an oddly named room can be misclassified (e.g. a
+ * general hall called "الصالة الكبرى" reads as a playground). The type is
+ * editable from the Rooms page, and generation only uses it as a
+ * preference, never as a hard requirement.
+ */
+export function inferRoomTypeFromName(name: string): RoomType {
+  const n = text(name);
+  if (/مختبر|معمل/.test(n)) {
+    if (/حاسوب|حاسب|كمبيوتر/.test(n)) return 'مختبر حاسوب';
+    return 'مختبر علوم';
+  }
+  if (/ملعب|صالة/.test(n)) return 'ملعب';
+  if (/مرسم/.test(n)) return 'مرسم';
+  if (/موسيق/.test(n)) return 'موسيقى';
+  if (/مصادر/.test(n)) return 'قاعة مصادر';
+  return 'عادي';
+}
+
+/** Minutes since midnight for an "HH:MM" time, or null when unparseable. */
+function toMinutes(value: string): number | null {
+  const match = /^(\d{1,2}):(\d{1,2})$/.exec(value);
+  if (!match) return null;
+  const total = Number(match[1]) * 60 + Number(match[2]);
+  return Number.isFinite(total) ? total : null;
+}
+
+/**
+ * Derive break positions from gaps between consecutive periods (P3-13).
+ * A gap of 20 minutes or more after a period counts as a break; shorter
+ * gaps (5–15 minutes) are passing time between periods, not breaks — the
+ * demo export, for example, has 15-minute gaps after every period and no
+ * real break. Returns 0-based period indices (a break after period i).
+ * Only derived when the file actually defines periods; otherwise [].
+ */
+export function deriveBreaksAfter(periods: { start: string; end: string }[]): number[] {
+  const breaks: number[] = [];
+  for (let i = 0; i + 1 < periods.length; i += 1) {
+    const end = toMinutes(periods[i].end);
+    const start = toMinutes(periods[i + 1].start);
+    if (end == null || start == null) continue;
+    if (start - end >= 20) breaks.push(i);
+  }
+  return breaks;
+}
+
 function normalizeDayName(value: string): string {
   return value
     .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
@@ -372,6 +424,10 @@ export function parseTimetableXml(
   if (!periods.length) {
     warnings.push('لم يحتوي الملف على جدول فترات؛ استُخدمت الفترات الافتراضية ويمكن تعديلها من الإعدادات.');
   }
+  // P3-13 — breaks are not exported as such; derive them from long gaps
+  // between consecutive periods (20 minutes or more). Shorter gaps are
+  // passing time, not breaks.
+  const breaksAfter = periodRows.length ? deriveBreaksAfter(periods) : [];
 
   const periodIndex = new Map<number, number>();
   periodSort.forEach((item, index) => {
@@ -460,6 +516,9 @@ export function parseTimetableXml(
     name: text(row.name) || `مادة ${index + 1}`,
     short: text(row.short) || text(row.name).slice(0, 6) || `م${index + 1}`,
     color: SUBJECT_COLORS[index % SUBJECT_COLORS.length],
+    // P3-13 — the export carries neither difficulty nor a per-day cap, so
+    // both are assumptions (difficulty 1, max 2 per day), documented in
+    // the import warnings below. They are editable from the Subjects page.
     difficulty: 1,
     maxPerDay: 2,
     roomType: null,
@@ -493,12 +552,15 @@ export function parseTimetableXml(
   const classroomRows = rows('classroom');
   const classrooms: Classroom[] = classroomRows.map((row, index) => {
     const capacity = Number(text(row.capacity));
+    const name = text(row.name) || `قاعة ${index + 1}`;
     return {
       id: safeId('tx_room', row.id ?? '', index),
-      name: text(row.name) || `قاعة ${index + 1}`,
+      name,
       short: text(row.short) || text(row.name) || `${index + 1}`,
       capacity: Number.isFinite(capacity) && capacity > 0 ? Math.floor(capacity) : 30,
-      type: 'عادي',
+      // P3-13 — the export does not carry room types; inferred from the
+      // name (see inferRoomTypeFromName), editable from the Rooms page.
+      type: inferRoomTypeFromName(name),
       building: buildingNames.get(text(row.buildingid)) ?? '',
       blockedSlots: []
     };
@@ -852,7 +914,7 @@ export function parseTimetableXml(
   settings.principal = '';
   settings.activeDays = activeDays.length ? activeDays : settings.activeDays;
   settings.periods = periods.length ? periods.slice(0, 14) : settings.periods;
-  settings.breaksAfter = [];
+  settings.breaksAfter = breaksAfter;
   settings.autoBackup = true;
   // The XML export does not carry a per-class daily cap. Allow a full teaching day so
   // the imported timetable is never reported as exceeding an invented limit.
@@ -865,6 +927,14 @@ export function parseTimetableXml(
   if (!gradeRows.length) {
     warnings.push('لا يحتوي الملف على جدول الصفوف الدراسية؛ يمكنك إدخال الصف لكل شعبة يدوياً.');
   }
+  if (breaksAfter.length) {
+    warnings.push(
+      `استُنتجت الاستراحة بعد الحصة ${breaksAfter.map((i) => i + 1).join('، ')} من فجوة زمنية (20 دقيقة أو أكثر) بين الحصص؛ راجعها من الإعدادات.`
+    );
+  }
+  warnings.push(
+    'فُرض حدّ حصتين يوميًا لكل مادة وصعوبة 1 لكل المواد (الملف لا يصدّر هذين الحقلين)؛ عدّلهما من صفحة المواد إن لزم.'
+  );
   warnings.push(
     'اسم المدرسة والسنة الدراسية غير موجودين في ملف XML؛ حُفظ اسم الملف كاسم مبدئي ويمكن تعديله من الإعدادات.'
   );

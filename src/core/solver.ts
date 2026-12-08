@@ -110,6 +110,15 @@ export interface Ctx {
   /** Total weekly sessions per teacher (sum of periodsPerWeek). P1-6. */
   teacherTotalLessons: Map<ID, number>;
   /**
+   * Weekly sessions pinned to each room (sum of periodsPerWeek over the
+   * lessons whose roomIds include it). P1-8: a pin is only honoured as an
+   * exclusive list while it is satisfiable — when the pinned sessions
+   * exceed the room's weekly slots the pin degrades to a weak preference.
+   */
+  roomPinSessions: Map<ID, number>;
+  /** Weekly slots a single room can serve (active days × periods). P1-8. */
+  slotsPerWeek: number;
+  /**
    * MRV cache (P1-6): candidate count of each block on the empty grid,
    * computed once per generation in generateTimetable. Absent outside
    * generation (e.g. optimize/repair), where difficulty falls back to the
@@ -124,10 +133,14 @@ function makeCtx(project: Project): Ctx {
     (d) => d >= 0 && d < 7
   );
   const teacherTotalLessons = new Map<ID, number>();
+  const roomPinSessions = new Map<ID, number>();
   for (const lesson of project.lessons) {
     const n = Math.max(0, Math.floor(lesson.periodsPerWeek));
     if (n > 0) {
       teacherTotalLessons.set(lesson.teacherId, (teacherTotalLessons.get(lesson.teacherId) ?? 0) + n);
+      for (const roomId of lesson.roomIds) {
+        roomPinSessions.set(roomId, (roomPinSessions.get(roomId) ?? 0) + n);
+      }
     }
   }
   return {
@@ -142,7 +155,9 @@ function makeCtx(project: Project): Ctx {
     breaksAfter: new Set(project.settings.breaksAfter),
     hardRelations: project.relations.filter((r) => r.enabled && r.hard),
     allRelations: project.relations.filter((r) => r.enabled),
-    teacherTotalLessons
+    teacherTotalLessons,
+    roomPinSessions,
+    slotsPerWeek: activeDays.length * periods
   };
 }
 
@@ -158,29 +173,77 @@ function intersects(a: Set<string>, b: Set<string>): boolean {
   return false;
 }
 
+/**
+ * Rooms a lesson may use, in preference order.
+ *
+ * P1-8 — a pinned room is an exclusive list only while the pin is
+ * satisfiable. The import used to pin every lesson to a single shared
+ * room (e.g. one general hall), which capped generation at that room's
+ * weekly slots (35 sessions) even with 15 rooms in the project. When the
+ * lessons pinned to a room need more weekly sessions than the room has
+ * slots, the pin degrades to a WEAK preference: the pinned rooms come
+ * first, then the class home room, then the remaining rooms by capacity —
+ * so the room is still preferred, but it no longer blocks the rest.
+ * A genuine pin (few lessons on a lab, say) stays exclusive.
+ */
 function roomCandidates(ctx: Ctx, lesson: Lesson, cls: SchoolClass | undefined): Classroom[] {
   const all = [...ctx.rooms.values()];
   const capacity = cls?.students ?? 0;
-  const byCapacity = all.filter((r) => !capacity || r.capacity >= capacity);
+  const fits = (r: Classroom) => !capacity || r.capacity >= capacity;
+  const byCapacity = all.filter(fits);
   const subject = ctx.subjects.get(lesson.subjectId);
-  let list: Classroom[] = [];
+  const sortByName = (rooms: Classroom[]) =>
+    [...rooms].sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  /** Keep only rooms the class fits in; fall back to the full list when none fit. */
+  const applyCapacity = (rooms: Classroom[], keepOrder: boolean) => {
+    const withCapacity = rooms.filter(fits);
+    const list = withCapacity.length ? withCapacity : rooms;
+    return keepOrder ? list : sortByName(list);
+  };
+  /** Split pinned room ids into exclusive pins and over-subscribed (weak) ones. */
+  const splitPins = (ids: ID[]): { exclusive: Classroom[]; weak: Classroom[] } => {
+    const exclusive: Classroom[] = [];
+    const weak: Classroom[] = [];
+    for (const id of ids) {
+      const room = ctx.rooms.get(id);
+      if (!room) continue;
+      if ((ctx.roomPinSessions.get(id) ?? 0) > ctx.slotsPerWeek) weak.push(room);
+      else exclusive.push(room);
+    }
+    return { exclusive, weak };
+  };
+  /** Weak-preference list: pinned rooms first, then home room, then the rest. */
+  const weakList = (pinned: Classroom[]): Classroom[] => {
+    const list = [...pinned];
+    if (cls?.homeRoomId) {
+      const home = ctx.rooms.get(cls.homeRoomId);
+      if (home && !list.some((r) => r.id === home.id)) list.push(home);
+    }
+    for (const r of byCapacity.length ? byCapacity : all) {
+      if (!list.some((x) => x.id === r.id)) list.push(r);
+    }
+    return list;
+  };
+
   if (lesson.roomIds.length) {
-    list = lesson.roomIds
-      .map((id) => ctx.rooms.get(id))
-      .filter((r): r is Classroom => !!r);
-  } else if (subject?.preferredRoomIds.length) {
-    list = subject.preferredRoomIds
-      .map((id) => ctx.rooms.get(id))
-      .filter((r): r is Classroom => !!r);
-  } else if (subject?.roomType) {
-    list = all.filter((r) => r.type === subject.roomType);
-  } else if (cls?.homeRoomId) {
-    const home = ctx.rooms.get(cls.homeRoomId);
-    if (home) list = [home];
+    const { exclusive, weak } = splitPins(lesson.roomIds);
+    if (exclusive.length) return applyCapacity(exclusive, false);
+    return applyCapacity(weakList(weak), true);
   }
-  if (!list.length) list = byCapacity.length ? byCapacity : all;
-  const withCapacity = list.filter((r) => !capacity || r.capacity >= capacity);
-  return (withCapacity.length ? withCapacity : list).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  if (subject?.preferredRoomIds.length) {
+    const { exclusive, weak } = splitPins(subject.preferredRoomIds);
+    if (exclusive.length) return applyCapacity(exclusive, false);
+    return applyCapacity(weakList(weak), true);
+  }
+  if (subject?.roomType) {
+    const typed = all.filter((r) => r.type === subject.roomType);
+    if (typed.length) return applyCapacity(typed, false);
+  }
+  if (cls?.homeRoomId) {
+    const home = ctx.rooms.get(cls.homeRoomId);
+    if (home) return applyCapacity([home], false);
+  }
+  return applyCapacity(byCapacity.length ? byCapacity : all, false);
 }
 
 /* ------------------------------------------------------------------ */
@@ -325,6 +388,20 @@ function blockFeasible(
     if (!relationApplies(rel, cls.id)) continue;
     const buddy = relationBuddy(ctx, rel, lesson.subjectId);
     if (!buddy) continue;
+    if (rel.type === 'mustFollow') {
+      // P2-10 — subject A must sit on a strictly earlier day than subject
+      // B for this class. Placing A: any B on this day or earlier breaks
+      // the order; placing B: any A on this day or later breaks it.
+      if (rel.subjectAId === rel.subjectBId) continue;
+      const placingA = lesson.subjectId === rel.subjectAId;
+      for (const p of remaining) {
+        const l = ctx.lessons.get(p.lessonId);
+        if (!l || l.classId !== cls.id || l.subjectId !== buddy) continue;
+        if (placingA && p.day <= day) return false;
+        if (!placingA && p.day >= day) return false;
+      }
+      continue;
+    }
     const buddyPeriods = remaining
       .filter((p) => {
         const l = ctx.lessons.get(p.lessonId);
@@ -613,6 +690,29 @@ export function computeSoftScore(project: Project, placements: Placement[]): num
     }
   }
 
+  // Soft mustFollow (P2-10): subject A must precede subject B in the week.
+  // The penalty grows with how far the order is inverted (latest day of A
+  // minus earliest day of B), so the annealer has a gradient to climb down.
+  for (const rel of ctx.allRelations) {
+    if (rel.hard || rel.type !== 'mustFollow' || rel.subjectAId === rel.subjectBId) continue;
+    for (const cls of project.classes) {
+      if (!relationApplies(rel, cls.id)) continue;
+      let maxA = -1;
+      let minB = Number.POSITIVE_INFINITY;
+      for (const day of days) {
+        if ((subjectDays.get(subjectKey(cls.id, rel.subjectAId, day)) ?? 0) > 0) {
+          maxA = Math.max(maxA, day);
+        }
+        if ((subjectDays.get(subjectKey(cls.id, rel.subjectBId, day)) ?? 0) > 0) {
+          minB = Math.min(minB, day);
+        }
+      }
+      if (maxA >= 0 && minB !== Number.POSITIVE_INFINITY && maxA >= minB) {
+        score += 8 * (maxA - minB + 1);
+      }
+    }
+  }
+
   return score;
 }
 
@@ -800,7 +900,7 @@ export function generateTimetable(
 
     const optimized = optimizePlacements(project, placements, {
       iterations: options.optimizeIterations ?? 900,
-      timeLimitMs: 900,
+      timeLimitMs: options.optimizeTimeLimitMs ?? 900,
       seed: (options.seed ?? 20261111) + attempt * 17
     });
     const score = computeSoftScore(project, optimized);
@@ -1523,6 +1623,32 @@ export function analyzeProject(project: Project): Analysis {
               );
               break;
             }
+          }
+        }
+      }
+      // P2-10 — mustFollow is a whole-week order, not a per-day check:
+      // the latest day of A must be strictly before the earliest day of B.
+      if (rel.type === 'mustFollow' && rel.subjectAId !== rel.subjectBId) {
+        const aDays = new Set<number>();
+        const bDays = new Set<number>();
+        for (const p of project.placements) {
+          const l = lessonById.get(p.lessonId);
+          if (!l || l.classId !== cls.id) continue;
+          if (l.subjectId === rel.subjectAId) aDays.add(p.day);
+          if (l.subjectId === rel.subjectBId) bDays.add(p.day);
+        }
+        if (aDays.size && bDays.size) {
+          const maxA = Math.max(...aDays);
+          const minB = Math.min(...bDays);
+          if (maxA >= minB) {
+            issues.push(
+              issue(
+                rel.hard ? 'error' : 'warning',
+                'relation-must-follow',
+                `${cls.name}: ${subjectName(rel.subjectAId)} يجب أن تسبق ${subjectName(rel.subjectBId)} في أيام الأسبوع`,
+                { classId: cls.id }
+              )
+            );
           }
         }
       }

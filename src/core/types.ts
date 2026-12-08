@@ -185,6 +185,15 @@ export interface Project {
 export interface GenerationOptions {
   maxAttempts?: number;
   optimizeIterations?: number;
+  /**
+   * Wall-clock budget (ms) for the per-attempt anneal inside
+   * generateTimetable. Default 900. Tests that assert on the attempt
+   * loop pass a large value so the annealer always finishes its
+   * iterations: under parallel test load the 900 ms deadline can cut
+   * later attempts short, which changes their scores and makes the
+   * best attempt load-dependent (flaky P1-9 test, Dec 2026).
+   */
+  optimizeTimeLimitMs?: number;
   seed?: number;
   respectLocks?: boolean;
 }

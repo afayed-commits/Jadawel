@@ -217,7 +217,28 @@ describe('no early stop (P1-9, already implemented — verified here)', () => {
   it('keeps attempting past two successes', () => {
     const project = createDemoProject();
     project.placements = [];
-    const result = generateTimetable(project, { maxAttempts: 12, optimizeIterations: 300, seed: 7 });
+    // Seed 8, not 7: with seed 7 the fully-annealed first attempt already
+    // reaches the best score (462) and no later attempt beats it, so
+    // result.attempts would be 1 even though the loop ran 11 attempts —
+    // result.attempts reports the BEST attempt's index, not how many
+    // attempts executed. With seed 8 the best result comes from attempt
+    // 6 (score 461), which only happens if the loop kept searching past
+    // two successes. Deterministic: verified twice with identical
+    // attempts/score.
+    // optimizeTimeLimitMs 60_000: the per-attempt anneal has a 900 ms
+    // wall-clock deadline by default, and truncating it makes the scores
+    // (and therefore the best attempt) load-dependent — with the default
+    // budget two identical runs gave attempts=3 with scores 501.8 and
+    // 480.8, and the test failed 4/4 in the full suite while passing in
+    // isolation. A large budget lets the annealer finish its 300
+    // iterations every time, so the test measures the loop logic, not the
+    // machine's speed. Production default is unchanged (900).
+    const result = generateTimetable(project, {
+      maxAttempts: 12,
+      optimizeIterations: 300,
+      optimizeTimeLimitMs: 60_000,
+      seed: 8
+    });
     expect(result.unplaced).toHaveLength(0);
     expect(result.attempts).toBeGreaterThan(2);
     expect(result.attempts).toBeLessThanOrEqual(12);
