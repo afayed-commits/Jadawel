@@ -95,7 +95,7 @@ function mulberry32(a: number) {
 /* Lookup helpers                                                      */
 /* ------------------------------------------------------------------ */
 
-interface Ctx {
+export interface Ctx {
   project: Project;
   subjects: Map<ID, Subject>;
   teachers: Map<ID, Teacher>;
@@ -620,7 +620,7 @@ export function computeSoftScore(project: Project, placements: Placement[]): num
 /* Generate                                                            */
 /* ------------------------------------------------------------------ */
 
-function sessionDifficulty(s: SessionDef, ctx: Ctx): number {
+export function sessionDifficulty(s: SessionDef, ctx: Ctx): number {
   const teacher = ctx.teachers.get(s.teacherId);
   const subject = ctx.subjects.get(s.subjectId);
   let d = 0;
@@ -639,23 +639,89 @@ function sessionDifficulty(s: SessionDef, ctx: Ctx): number {
   return d;
 }
 
-export function generateTimetable(
-  project: Project,
-  options: GenerationOptions = {}
-): GenerationResult {
-  const started = Date.now();
+/**
+ * Build a difficulty context for a project: the lookup context plus the
+ * MRV candidate counts of every block on the empty grid, computed once
+ * (P1-6). generateTimetable uses this; tests use it to inspect the
+ * hardest-first ordering without running a full generation. A fixed dummy
+ * RNG is used so counting never perturbs any attempt stream.
+ */
+export function difficultyContext(project: Project): Ctx {
   const ctx = makeCtx(project);
-  const allSessions = expandSessions(project);
   const blocks = sessionsByBlock(project);
-  // P1-6 — precompute each block's candidate count on the empty grid once
-  // (MRV) so sessionDifficulty can rank the scarcest blocks first. A fixed
-  // dummy RNG is used so counting never perturbs the attempt stream.
   const mrvCounts = new Map<string, number>();
   const mrvRnd = mulberry32(987654321);
   for (const [key, sessions] of blocks) {
     mrvCounts.set(key, candidatesForBlock(ctx, [], sessions, mrvRnd).length);
   }
   ctx.mrvCounts = mrvCounts;
+  return ctx;
+}
+
+/**
+ * P2-12 — Fisher–Yates shuffle inside each contiguous run of equal
+ * difficulty. Items of different difficulty keep their relative order
+ * (most-constrained-first is preserved); ties are broken differently on
+ * every attempt. A correct Fisher–Yates picks the swap partner uniformly
+ * from the not-yet-shuffled prefix of the group — the old code swapped
+ * each element with a random one with probability 0.55, a biased,
+ * non-uniform shuffle across all bands.
+ */
+export function shuffleWithinDifficultyGroups<T>(
+  items: T[],
+  difficulty: (item: T) => number,
+  rnd: () => number
+): void {
+  let groupStart = 0;
+  for (let i = 1; i <= items.length; i += 1) {
+    if (i === items.length || difficulty(items[i]) !== difficulty(items[groupStart])) {
+      for (let j = i - 1; j > groupStart; j -= 1) {
+        const k = groupStart + Math.floor(rnd() * (j - groupStart + 1));
+        const tmp = items[j];
+        items[j] = items[k];
+        items[k] = tmp;
+      }
+      groupStart = i;
+    }
+  }
+}
+
+/**
+ * P1-5 — derive a distinct, deterministic seed for one best-of-N run from
+ * the generation's base seed. Different runs explore different
+ * timetables; the same base seed reproduces the same set of runs.
+ */
+export function deriveRunSeed(baseSeed: number, run: number): number {
+  return ((baseSeed + run * 7919) >>> 0);
+}
+
+/**
+ * P1-5 — pick the best of several generation runs: fewest unplaced
+ * sessions first, then the lowest soft score. Ties keep the earliest run
+ * (stable). Returns null when there are no runs.
+ */
+export function pickBestGeneration(results: GenerationResult[]): GenerationResult | null {
+  let best: GenerationResult | null = null;
+  for (const result of results) {
+    if (
+      !best ||
+      result.unplaced.length < best.unplaced.length ||
+      (result.unplaced.length === best.unplaced.length && result.score < best.score)
+    ) {
+      best = result;
+    }
+  }
+  return best;
+}
+
+export function generateTimetable(
+  project: Project,
+  options: GenerationOptions = {}
+): GenerationResult {
+  const started = Date.now();
+  const ctx = difficultyContext(project);
+  const allSessions = expandSessions(project);
+  const blocks = sessionsByBlock(project);
   const respectLocks = options.respectLocks !== false;
   const fixed = respectLocks ? project.placements.filter((p) => p.locked) : [];
   const lockedKeys = new Set(fixed.map((p) => p.key));
@@ -685,24 +751,13 @@ export function generateTimetable(
       return a[0].localeCompare(b[0]);
     });
     if (attempt > 0) {
-      // P2-12 — Fisher–Yates shuffle inside each equal-difficulty group:
-      // blocks of different difficulty keep their most-constrained-first
-      // order, while ties are broken differently on every attempt. (The
-      // old code swapped each element with a random one with probability
-      // 0.55 — a biased, non-uniform shuffle across all bands.)
-      const difficultyAt = (index: number) => sessionDifficulty(openBlocks[index][1][0], ctx);
-      let groupStart = 0;
-      for (let i = 1; i <= openBlocks.length; i += 1) {
-        if (i === openBlocks.length || difficultyAt(i) !== difficultyAt(groupStart)) {
-          for (let j = i - 1; j > groupStart; j -= 1) {
-            const k = groupStart + Math.floor(rnd() * (j - groupStart + 1));
-            const tmp = openBlocks[j];
-            openBlocks[j] = openBlocks[k];
-            openBlocks[k] = tmp;
-          }
-          groupStart = i;
-        }
-      }
+      // P2-12 — Fisher–Yates shuffle inside each equal-difficulty group
+      // (see shuffleWithinDifficultyGroups).
+      shuffleWithinDifficultyGroups(
+        openBlocks,
+        (entry) => sessionDifficulty(entry[1][0], ctx),
+        rnd
+      );
     }
 
     const skippedBlocks: string[] = [];
@@ -820,6 +875,12 @@ export interface OptimizeOptions {
    * without losing the descent.)
    */
   initialTemperature?: number;
+  /**
+   * Diagnostic hook (tests only): called with (iteration, temperature)
+   * every time the annealer reheats after a stall. Does not affect the
+   * search; it only makes the reheat observable.
+   */
+  onReheat?: (iteration: number, temperature: number) => void;
 }
 
 export function optimizePlacements(
@@ -862,7 +923,11 @@ export function optimizePlacements(
     if (!found) continue;
     const { trial, trialScore } = found;
     const delta = trialScore - score;
-    if (!calibrated && delta !== 0) deltaSamples.push(Math.abs(delta));
+    // Ignore floating-point noise: scores that differ only in the last
+    // bits (e.g. 4.8 vs 4.800000000000001 from summation order) are not
+    // real score steps, and counting them would "calibrate" T0 to the
+    // 5-point floor on a flat landscape.
+    if (!calibrated && Math.abs(delta) > 1e-9) deltaSamples.push(Math.abs(delta));
     if (!calibrated && iter >= 49) {
       if (deltaSamples.length >= 10) {
         const sorted = [...deltaSamples].sort((a, b) => a - b);
@@ -895,6 +960,7 @@ export function optimizePlacements(
       tempBase = t0 * 0.5;
       tempBaseIter = iter + 1;
       sinceImprovement = 0;
+      options.onReheat?.(iter, tempBase);
     }
   }
 

@@ -7,7 +7,7 @@ import type {
   GenerationResult,
   Project
 } from '@core/types';
-import { analyzeProject, computeSoftScore, generateTimetable, optimizePlacements } from '@core/solver';
+import { analyzeProject, computeSoftScore, deriveRunSeed, generateTimetable, optimizePlacements, pickBestGeneration } from '@core/solver';
 import { cloneProject, normalizeProject } from '@core/project';
 import { nowISO } from '@core/defaults';
 import type { TimetableXmlImportReport } from '@core/timetableXml';
@@ -64,7 +64,7 @@ interface AppState {
   openTimetable: (view: TimetableView, id: string) => void;
   mutate: (recipe: (project: Project) => void, options?: { immediate?: boolean }) => void;
   saveNow: () => Promise<void>;
-  generate: (options?: GenerationOptions & { quality?: 'fast' | 'balanced' | 'thorough' }) => Promise<void>;
+  generate: (options?: GenerationOptions & { quality?: 'fast' | 'balanced' | 'thorough'; runs?: number }) => Promise<void>;
   optimize: () => Promise<void>;
   createBackup: (label?: string) => Promise<void>;
   refreshBackups: () => Promise<void>;
@@ -295,13 +295,19 @@ export const useAppStore = create<AppState>((set, get) => {
       if (!project || get().generation.running) return;
       startProgress(get, set, 'generate');
       const quality = options.quality ?? 'balanced';
-      const { quality: _quality, ...rest } = options;
+      const { quality: _quality, runs: _runs, ...rest } = options;
       // P0-4 — a fresh random seed for every generation run, so pressing
       // «توليد» again actually explores a new timetable instead of
       // reproducing the identical one (the solver default stays fixed for
       // tests). An explicitly passed seed is respected.
       const seed = rest.seed ?? ((Date.now() ^ Math.floor(Math.random() * 2 ** 31)) >>> 0);
       const base: GenerationOptions = { ...DEFAULT_OPTIONS[quality], ...rest, seed };
+      // P1-5 — best-of-N: run the engine K times with different seeds and
+      // keep the best result (fewest unplaced, then lowest soft score).
+      // One run is a single throw of the dice; K runs make «توليد» a
+      // methodical search instead. Costs ~K× the time of one generation.
+      const runCount = Math.max(1, Math.min(5, Math.floor(options.runs ?? 3)));
+      const startedAt = Date.now();
       try {
         if (project.settings.autoBackup) {
           try {
@@ -311,25 +317,47 @@ export const useAppStore = create<AppState>((set, get) => {
             /* backup is best-effort */
           }
         }
-        let result: GenerationResult;
-        try {
-          result = await runWorker<GenerationResult>('generate', project, base, (progress, phase) => {
-            const state = get().generation;
-            set({
-              generation: {
-                ...state,
-                progress: Math.max(state.progress, Math.min(90, progress)),
-                phase: phase || state.phase
-              }
+        const runs: { result: GenerationResult; seed: number }[] = [];
+        let lastError: unknown = null;
+        for (let run = 0; run < runCount; run += 1) {
+          const runSeed = deriveRunSeed(seed, run);
+          const runOptions: GenerationOptions = { ...base, seed: runSeed };
+          try {
+            const runResult = await runWorker<GenerationResult>('generate', project, runOptions, (progress, phase) => {
+              const state = get().generation;
+              // Map this run's 0–100 progress onto its slice of the whole
+              // best-of-N job so the bar moves steadily across all runs.
+              const overall = Math.min(90, Math.floor((run * 100 + progress) / runCount));
+              set({
+                generation: {
+                  ...state,
+                  progress: Math.max(state.progress, overall),
+                  phase: runCount > 1 ? `المحاولة ${run + 1} من ${runCount} — ${phase}` : phase || state.phase
+                }
+              });
             });
-          });
-        } catch {
-          result = generateTimetable(project, base);
+            runs.push({ result: runResult, seed: runSeed });
+          } catch {
+            // Worker failed for this run (as before): run it on the main
+            // thread instead. A run that fails both ways is skipped; the
+            // remaining runs still decide the result.
+            try {
+              runs.push({ result: generateTimetable(project, runOptions), seed: runSeed });
+            } catch (error) {
+              lastError = error;
+            }
+          }
         }
+        if (!runs.length) throw lastError ?? new Error('تعذر توليد الجدول');
+        const best = pickBestGeneration(runs.map((r) => r.result))!;
+        const bestIndex = runs.findIndex((r) => r.result === best);
+        const result = best;
         const next = cloneProject(project);
         next.placements = result.placements;
         next.meta.generatedAt = nowISO();
-        next.meta.generationSeed = seed;
+        // Store the winning run's seed so this exact timetable can be
+        // reproduced by re-running with it.
+        next.meta.generationSeed = runs[bestIndex].seed;
         next.meta.updatedAt = nowISO();
         set({ project: next });
         await window.jadawel.saveProject(next);
@@ -344,17 +372,24 @@ export const useAppStore = create<AppState>((set, get) => {
         });
         const placed = result.placements.length;
         const pendingCount = result.unplaced.length;
+        const totalSeconds = ((Date.now() - startedAt) / 1000).toFixed(1);
+        // Show every run's score so the user can see the best-of-N search
+        // happened and which run won (P1-5).
+        const runSummary =
+          runCount > 1
+            ? ` — ${runs.map((r, i) => `المحاولة ${i + 1}: ${r.result.unplaced.length} غير موزعة، درجة ${Math.round(r.result.score)}`).join('؛ ')} (الأفضل: المحاولة ${bestIndex + 1})`
+            : '';
         if (pendingCount > 0) {
           get().toast(
             'اكتمل التوليد جزئياً',
             'warning',
-            `تم توزيع ${placed} حصة، وبقيت ${pendingCount} حصة تحتاج مراجعة القيود.`
+            `تم توزيع ${placed} حصة، وبقيت ${pendingCount} حصة تحتاج مراجعة القيود، في ${totalSeconds} ثانية.${runSummary}`
           );
         } else {
           get().toast(
             'تم توليد الجدول بنجاح',
             'success',
-            `تم توزيع ${placed} حصة دون تعارضات في ${(result.milliseconds / 1000).toFixed(1)} ثانية.`
+            `تم توزيع ${placed} حصة دون تعارضات في ${totalSeconds} ثانية.${runSummary}`
           );
         }
       } catch (error) {
