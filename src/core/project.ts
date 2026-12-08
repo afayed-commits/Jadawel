@@ -29,6 +29,17 @@ function bool(value: unknown, fallback = false): boolean {
   return typeof value === 'boolean' ? value : fallback;
 }
 
+/**
+ * The "general hall" room: the fallback room the importer creates when a
+ * file has no classrooms ("قاعة عامة"), and the room every lesson was
+ * pinned to in the single-room trap. P1-8 — its pin is dropped on load
+ * when real rooms exist, so generation falls through to the home room /
+ * capacity list instead of capping at one room's 35 slots.
+ */
+function isGeneralHallRoom(room: Classroom): boolean {
+  return /قاعة\s*عامة/.test(room.name) || room.short === 'عامة';
+}
+
 function normalizeSettings(raw: unknown): Settings {
   const base = defaultSettings();
   if (!raw || typeof raw !== 'object') return base;
@@ -129,6 +140,13 @@ export function normalizeProject(raw: unknown): Project {
   const classIds = new Set(classes.map((c) => c.id));
   const subjectIds = new Set(subjects.map((s) => s.id));
   const roomIds = new Set(classrooms.map((r) => r.id));
+  // P1-8 — drop general-hall pins when real rooms exist (see
+  // isGeneralHallRoom). When the general hall is the ONLY room, keep the
+  // pin: there is nowhere else for the lessons to go.
+  const generalHallIds = new Set(
+    classrooms.filter((c) => isGeneralHallRoom(c)).map((c) => c.id)
+  );
+  const hasRealRooms = classrooms.some((c) => !generalHallIds.has(c.id));
 
   const lessons: Lesson[] = arr<Partial<Lesson>>(r.lessons)
     .filter((l) => l && typeof l.id === 'string' && classIds.has(text(l.classId)))
@@ -137,6 +155,7 @@ export function normalizeProject(raw: unknown): Project {
       const validGroups = arr<string>(l.groupIds).filter((g) =>
         cls?.groups.some((x) => x.id === g)
       );
+      const validRooms = arr<string>(l.roomIds).filter((id) => roomIds.has(id));
       return {
         id: l.id!,
         classId: l.classId!,
@@ -145,7 +164,9 @@ export function normalizeProject(raw: unknown): Project {
         groupIds: validGroups,
         periodsPerWeek: Math.max(0, Math.min(40, Math.floor(num(l.periodsPerWeek, 1)))),
         pattern: l.pattern === 'double' ? 'double' : 'single',
-        roomIds: arr<string>(l.roomIds).filter((id) => roomIds.has(id)),
+        roomIds: hasRealRooms
+          ? validRooms.filter((id) => !generalHallIds.has(id))
+          : validRooms,
         locked: bool(l.locked),
         notes: text(l.notes),
         jointGroupId:
