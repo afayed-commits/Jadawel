@@ -531,10 +531,11 @@ function RelationEditor({
             {project.subjects.map((subject: Subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
           </Select>
         </Field>
-        <Field label="نوع العلاقة" className="span-all" hint="مثال: منع أن تكون الرياضيات والعلوم في اليوم نفسه أو متتاليتين">
+        <Field label="نوع العلاقة" className="span-all" hint="مثال: منع أن تكون الرياضيات والعلوم في اليوم نفسه أو متتاليتين، أو أن تسبق الأولى الثانية في أيام الأسبوع">
           <Select value={draft.type} onChange={(e) => patch({ type: e.target.value as RelationType })}>
             <option value="notSameDay">ألا تكونا في اليوم نفسه</option>
             <option value="notConsecutive">ألا تكونا متتاليتين</option>
+            <option value="mustFollow">أن تسبق الأولى الثانية في أيام الأسبوع</option>
           </Select>
         </Field>
         <Field label="الشعب المستهدفة" className="span-all" hint="اترك الكل فارغاً لتطبيق العلاقة على جميع الشعب">
